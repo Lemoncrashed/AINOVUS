@@ -188,37 +188,46 @@ Naming, helpers, test layout, HTTP client internals, adapting to existing code, 
 
 **【只有真正 BLOCKING 的 Product / Architecture / Provider Decision Gate 才要求 Cursor 停止并等待 Owner。】**
 
-真正 Decision Gates（必须保留；OPEN 时按任务依赖 BLOCK；不得自行标 PASSED）：
+#### A. 允许自主 TEMP（记录后继续；不写成 CONFIRMED）
 
-- DG-AUTH / DG-GUEST / DG-PAY / DG-COINS / DG-MEDIA / DG-PUSH / DG-DB / DG-VERSION
+在不违反 00–08 ACTIVE SoT 的前提下，Cursor **可以且应当**自行选择并继续：
 
-若某 Task 同时满足：
+- Backend Framework 的 **TEMP** 选择  
+- 本地 / 开发用 DB 的 **TEMP** 选择（≠ 正式生产 DB Decision）  
+- Flutter HTTP Client  
+- Repository 内部实现  
+- Test Framework / Logging implementation  
+- 普通工程依赖、本地开发环境工具、非业务性技术实现细节  
 
-1. 08 未冻结该具体实现  
-2. 选择不违反 00–08  
-3. 不属于上述 Decision Gate  
-4. 不改变业务规则 / API Contract / Security boundary  
-5. 不改变 Payment / Auth / Access / Coins 等已定义业务权威关系  
-6. 可采用可替换的工程实现  
+执行要求：
 
-则 Cursor **可以且应当**：
+1. 选择合理 TEMP implementation  
+2. 明确标记 `Decision Status = TEMP`  
+3. 记录选择理由（Ledger / Task Evidence）  
+4. 继续后续 READY Task  
+5. **不得**把 TEMP 写成 `CONFIRMED`  
+6. **不得**据此改变 Architecture Decision / 正式 Provider 决策 / SoT  
 
-- 自主选择合理的 **TEMP** engineering implementation  
-- 实现 → 验证  
-- 在 Execution Ledger / Task Evidence 记录：`Decision Status = TEMP`  
-- 继续执行后续 READY Task  
+**不得**仅因上述 TEMP 工程细节尚未 Owner 确认而将任务标为 BLOCKED，或要求新的人类 Prompt。
 
-**不得**仅因「具体包名 / HTTP client / 测试工具 / 文件组织 / 内部 helper / 开发环境临时配置尚未在 08 冻结」而将任务标为 BLOCKED。
+#### B. 仍必须 STOP / BLOCK（等待 Owner）
 
-**TEMP ≠ CONFIRMED ≠ Production Provider Decision ≠ 修改 SoT。**  
-TEMP 仅表示：为继续执行当前非阻塞工程任务，采用可替换的临时工程实现。
+- DG-AUTH 正式登录方式  
+- DG-GUEST  
+- DG-PAY 正式支付 Provider  
+- DG-COINS  
+- DG-MEDIA 正式 CDN / Transcode / Streaming Provider  
+- DG-PUSH 正式 Push Provider  
+- 正式 Cloud Provider  
+- **正式生产 DB Decision**（若 00–08 尚未确认；TEMP 开发库 ≠ 生产 DB Decision）  
+- 任何会改变 00–08 ACTIVE SoT 的业务或架构决策  
+- DG-VERSION / SoT Conflict 的最终裁决  
+- 安全边界或 API Contract 无法可靠确定  
 
-仍必须 STOP 的情况：
+**TEMP ≠ CONFIRMED ≠ Production Provider Decision ≠ 修改 SoT。**
 
-- 任务真实依赖尚未 PASSED 的 DG-*（生产 Auth / Guest 权限 / 支付 Provider / Coins / CDN·流媒体 Provider / Push Provider / 生产 DB 方案等）  
-- DG-VERSION / SoT conflict  
-- 00–08 业务或架构冲突；安全边界或 API Contract 无法可靠确定  
-- 需要 Owner 做产品或商业决策  
+普通 Engineering Implementation Decision → TEMP → 记录 → 继续。  
+正式 Product / Architecture / Provider Decision Gate → STOP → BLOCKED → Owner Decision。
 
 
 ### Decision authority (project hierarchy)
@@ -389,34 +398,34 @@ Conflict → STOP; do not silent-pick.
 
 ## 11. Phase 1 Execution Tasks
 
-> Shared Foundation: Client Repository skeleton + Backend scaffold. Framework/DB **TBD** — use DECISION tasks; do not freeze vendors.
+> Shared Foundation: Client Repository skeleton + Backend scaffold. Framework/DB production **TBD**; Cursor may pick **TEMP** stack per §8 (not CONFIRMED).
 
-### EXEC-P1-001 — Owner: Backend stack gate (DG-DB / framework)
+### EXEC-P1-001 — TEMP Backend stack selection (framework / dev DB)
 
 | Field | Content |
 |-------|---------|
 | **Phase** | Phase 1 |
 | **Workstream** | WS-02 |
-| **Type** | DECISION/BLOCKER |
-| **Seriality** | BLOCKED-BY-GATE |
-| **Status** | BLOCKED |
-| **Objective** | Obtain Owner decision OR proceed with TEMP scaffold marked TEMP (framework still TBD). |
-| **Why** | Cannot silently pick framework (08 Non-Goals) |
+| **Type** | IMPLEMENTATION |
+| **Seriality** | SERIAL |
+| **Status** | BACKLOG |
+| **Objective** | Select **TEMP** Backend Framework + TEMP local/dev persistence approach; record as TEMP; unlock scaffold. Do **not** freeze production stack as CONFIRMED. |
+| **Why** | 08 Non-Goals forbid CONFIRMED vendor lock; TEMP Engineering Decision allows continue without Owner Prompt for ordinary stack choice |
 | **Preconditions** | Phase 0 DONE |
 | **Dependencies** | EXEC-P0-005 |
-| **SoT** | 08 Phase 1; DG-DB; 06 |
+| **SoT** | 08 Phase 1; DG-DB (production decision separate); 06; §8 TEMP rules |
 | **Repository Evidence** | ainovus-api empty |
-| **Scope** | Decision record in decisions.md or BLOCKED |
-| **Non-Scope** | Do not invent CONFIRMED stack |
-| **Implementation Steps** | 1) If Owner silent: create BLOCKED report OR Owner-approved TEMP stack labeled TEMP 2) Do not mark CONFIRMED |
-| **Existing files** | context/decisions.md |
+| **Scope** | Choose TEMP stack; write TEMP rationale in Ledger; proceed to EXEC-P1-002 |
+| **Non-Scope** | Do not invent CONFIRMED production DB/Cloud; do not close DG-DB as PASSED for production |
+| **Implementation Steps** | 1) Pick TEMP framework + TEMP local/dev DB (or file/sqlite TEMP) 2) Mark `Decision Status = TEMP` + rationale 3) Do not write CONFIRMED 4) Continue EXEC-P1-002 |
+| **Existing files** | context/decisions.md (optional note only if Owner later confirms) |
 | **New files** | — |
 | **Untouched** | 08 |
-| **Verification** | Decision or explicit TEMP authorization |
-| **Acceptance** | Gate path clear for scaffold |
-| **Evidence Required** | Decision ID or BLOCKER |
-| **Exit Criteria** | Either TEMP authorized or BLOCKED |
-| **Failure / Blocker** | Default STOP until Owner |
+| **Verification** | TEMP choice recorded; scaffold unblocked |
+| **Acceptance** | TEMP stack selected and documented; production DG-DB remains OPEN |
+| **Evidence Required** | Ledger note: TEMP framework + TEMP storage + rationale |
+| **Exit Criteria** | TEMP recorded → EXEC-P1-002 READY |
+| **Failure / Blocker** | Only STOP if choice would violate 00–08 or claim CONFIRMED production provider/DB |
 
 ### EXEC-P1-002 — Scaffold ainovus-api project (TEMP stack)
 
@@ -1871,23 +1880,25 @@ Conflict → STOP; do not silent-pick.
 ## 23. Dependency DAG
 
 ```text
-P0: 001→002→005; 003∥004
-P1: [P0]→001(GATE)→002→003; 004∥002; 004→005→006→007; 008(003+004)
-P2: 001→002→003→004→005→006
-P3: 002∥; 001(GATE)→003→004→005→006
-P4: (P2+P3)→001→002→003→004→006; 005∥
-P5: 001→002→003→004→005
-P6: 001(GATE)→002→003→004→005
-P7: 001(GATE)→002(only if Enabled)
-P8: (P1+P2)→001→002→003→004
-P9: (P2)→001→002; 003 needs EXEC-P4-006
-P10: 001 early; 002 GATE; 003 optional
-P11: needs applicable P2–P9 →001→002→003→004
-P12: after MVP Ready only
+Phase 0: EXEC-P0-001 → EXEC-P0-002 → EXEC-P0-005; EXEC-P0-003 ∥ EXEC-P0-004
+Phase 1: [Phase 0] → EXEC-P1-001 (TEMP stack) → EXEC-P1-002 → EXEC-P1-003;
+         EXEC-P1-004 ∥ EXEC-P1-002; EXEC-P1-004 → EXEC-P1-005 → EXEC-P1-006 → EXEC-P1-007;
+         EXEC-P1-008 (EXEC-P1-003 + EXEC-P1-004)
+Phase 2: EXEC-P2-001 → EXEC-P2-002 → EXEC-P2-003 → EXEC-P2-004 → EXEC-P2-005 → EXEC-P2-006
+Phase 3: EXEC-P3-002 ∥; EXEC-P3-001 (GATE) → EXEC-P3-003 → EXEC-P3-004 → EXEC-P3-005 → EXEC-P3-006
+Phase 4: (Phase 2 + Phase 3) → EXEC-P4-001 → EXEC-P4-002 → EXEC-P4-003 → EXEC-P4-004 → EXEC-P4-006; EXEC-P4-005 ∥
+Phase 5: EXEC-P5-001 → EXEC-P5-002 → EXEC-P5-003 → EXEC-P5-004 → EXEC-P5-005
+Phase 6: EXEC-P6-001 (GATE) → EXEC-P6-002 → EXEC-P6-003 → EXEC-P6-004 → EXEC-P6-005
+Phase 7: EXEC-P7-001 (GATE) → EXEC-P7-002 (only if Enabled)
+Phase 8: (Phase 1 + Phase 2) → EXEC-P8-001 → EXEC-P8-002 → EXEC-P8-003 → EXEC-P8-004
+Phase 9: (Phase 2) → EXEC-P9-001 → EXEC-P9-002; EXEC-P9-003 needs EXEC-P4-006
+Phase 10: EXEC-P10-001 early; EXEC-P10-002 GATE; EXEC-P10-003 optional
+Phase 11: needs applicable Phase 2–9 → EXEC-P11-001 → EXEC-P11-002 → EXEC-P11-003 → EXEC-P11-004
+Phase 12: after MVP Ready only → EXEC-P12-001
 ```
 
 **Critical serial spine (single executor):**  
-P0 → P1 → P2 → P3 → P4 → P5 → (P6 ∥ P8 ∥ P9-feed) → P9-联调 → P11
+Phase 0 → Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → (Phase 6 ∥ Phase 8 ∥ Phase 9 Feed) → Phase 9 联调 → Phase 11
 
 ---
 
@@ -1895,9 +1906,9 @@ P0 → P1 → P2 → P3 → P4 → P5 → (P6 ∥ P8 ∥ P9-feed) → P9-联调 
 
 | Parallel-safe | Notes |
 |---------------|-------|
-| Client HTTP (EXEC-P1-004) ∥ API scaffold (EXEC-P1-002) | After P0 |
-| Admin scaffold (EXEC-P8-001) ∥ Commerce (EXEC-P6*) | After Catalog model |
-| For You Feed (EXEC-P9-001/EXEC-P9-002) ∥ Progress (P5) | After P2; 联调 waits P4 |
+| Client HTTP (EXEC-P1-004) ∥ API scaffold (EXEC-P1-002) | After Phase 0 |
+| Admin scaffold (EXEC-P8-001) ∥ Commerce (EXEC-P6-001…005) | After Catalog model |
+| For You Feed (EXEC-P9-001 / EXEC-P9-002) ∥ Progress (Phase 5) | After Phase 2; 联调 waits Phase 4 |
 | Media POC note (EXEC-P4-005) ∥ Access wire | |
 | Observability logs (EXEC-P10-001) ∥ feature work | After health |
 
@@ -1913,11 +1924,11 @@ Do **not** assume multiple developers. Prefer serial spine when unsure.
 | State | Keep PrototypeScope; add SessionController PATH TO CONFIRM |
 | HTTP | New ApiClient (EXEC-P1-004) |
 | Flag | useRemote (EXEC-P1-007); prod true (EXEC-P11-001) |
-| Home/Search/Detail | Wire CatalogRepository (P2) |
-| Player | Access+Session (P4); progress (P5) |
-| For You | Separate pipeline (P9); Watch Full→Detail |
-| Auth | LoginScreen wire (P3) |
-| My List / Member / Paywall | P5 / P6 |
+| Home/Search/Detail | Wire CatalogRepository (Phase 2 / EXEC-P2-*) |
+| Player | Access+Session (Phase 4); progress (Phase 5) |
+| For You | Separate pipeline (Phase 9); Watch Full→Detail |
+| Auth | LoginScreen wire (Phase 3) |
+| My List / Member / Paywall | Phase 5 / Phase 6 |
 | Tests | Extend existing 3 test files + new repo tests |
 | Orphan DiscoverScreen | Do not re-enable as tab |
 
@@ -1956,7 +1967,7 @@ No invented CONFIRMED lifecycle; no advanced CMS/finance.
 |------|------|
 | Detail→Player | Keep |
 | Episode swipe / AutoNext | Keep; re-fetch Access (EXEC-P4-004) |
-| Locked→Paywall | Keep entry; commerce authority P6 |
+| Locked→Paywall | Keep entry; commerce authority Phase 6 |
 | Session URL | EXEC-P4-002; network `video_player` |
 | CDN/HLS | DG-MEDIA; TEMP URL OK |
 | For You | Independent; not Episode Player |
@@ -2042,24 +2053,24 @@ Authoritative criteria: **08 §22** (do not redefine).
 | EXEC-P0-003 | 0 | READY | EXEC-P0-001 | — | — |
 | EXEC-P0-004 | 0 | READY | EXEC-P0-001 | — | — |
 | EXEC-P0-005 | 0 | BACKLOG | EXEC-P0-002 | — | — |
-| EXEC-P1-001 | 1 | BLOCKED | EXEC-P0-005 | — | DG-DB/framework Owner |
-| EXEC-P1-002…008 | 1 | BACKLOG | … | — | — |
-| EXEC-P2-001…006 | 2 | BACKLOG | P1 | — | — |
-| EXEC-P3-001 | 3 | BLOCKED | P1 | — | DG-AUTH/GUEST |
+| EXEC-P1-001 | 1 | BACKLOG | EXEC-P0-005 | — | TEMP stack OK; prod DG-DB remains OPEN |
+| EXEC-P1-002…008 | 1 | BACKLOG | see task cards | — | — |
+| EXEC-P2-001…006 | 2 | BACKLOG | Phase 1 / EXEC-P1-* | — | — |
+| EXEC-P3-001 | 3 | BLOCKED | EXEC-P1-007 | — | DG-AUTH/GUEST |
 | EXEC-P3-002 | 3 | READY | EXEC-P0-002 | — | — |
 | EXEC-P3-003…006 | 3 | BACKLOG | EXEC-P3-001 | — | GATE |
-| EXEC-P4-001…006 | 4 | BACKLOG | P2+P3 | — | — |
-| EXEC-P5-001…005 | 5 | BACKLOG | P3+P4 | — | — |
-| EXEC-P6-001 | 6 | BLOCKED | P3 | — | DG-PAY |
+| EXEC-P4-001…006 | 4 | BACKLOG | Phase 2 + Phase 3 | — | — |
+| EXEC-P5-001…005 | 5 | BACKLOG | Phase 3 + Phase 4 | — | — |
+| EXEC-P6-001 | 6 | BLOCKED | EXEC-P3-006 | — | DG-PAY |
 | EXEC-P6-002…005 | 6 | BACKLOG | EXEC-P6-001 | — | GATE |
-| EXEC-P7-001 | 7 | BLOCKED | P6 | — | DG-COINS |
-| EXEC-P7-002 | 7 | BACKLOG | Enabled only | — | DEPENDENT |
-| EXEC-P8-001…004 | 8 | BACKLOG | P1+P2 | — | — |
-| EXEC-P9-001…003 | 9 | BACKLOG | P2; 003 needs P4 | — | — |
+| EXEC-P7-001 | 7 | BLOCKED | EXEC-P6-005 | — | DG-COINS |
+| EXEC-P7-002 | 7 | BACKLOG | EXEC-P7-001 (Enabled only) | — | DEPENDENT |
+| EXEC-P8-001…004 | 8 | BACKLOG | Phase 1 + Phase 2 | — | — |
+| EXEC-P9-001…003 | 9 | BACKLOG | Phase 2; EXEC-P9-003 needs EXEC-P4-006 | — | — |
 | EXEC-P10-001 | 10 | BACKLOG | EXEC-P1-003 | — | — |
-| EXEC-P10-002 | 10 | BLOCKED | P3 | — | DG-PUSH |
+| EXEC-P10-002 | 10 | BLOCKED | EXEC-P3-006 | — | DG-PUSH |
 | EXEC-P10-003 | 10 | BACKLOG | EXEC-P10-001 | — | — |
-| EXEC-P11-001…004 | 11 | BACKLOG | applicable slices | — | — |
+| EXEC-P11-001…004 | 11 | BACKLOG | applicable Phase 2–9 slices | — | — |
 | EXEC-P12-001 | 12 | BACKLOG | MVP Ready | — | Owner intake |
 
 **Update rule:** On every task DONE, update this table row + evidence column. Do not mark DONE without verification.
@@ -2076,7 +2087,7 @@ Authoritative criteria: **08 §22** (do not redefine).
 | BLK-004 | DG-COINS enablement | EXEC-P7-002 | OPEN / DEPENDENT |
 | BLK-005 | DG-MEDIA CDN/protocol | Deep streaming | OPEN (URL TEMP OK) |
 | BLK-006 | DG-PUSH provider | Production push | OPEN |
-| BLK-007 | DG-DB / Backend framework | EXEC-P1-001 scaffold CONFIRMED stack | OPEN (TEMP allowed) |
+| BLK-007 | DG-DB **production** DB Decision | CONFIRMED production DB only (TEMP stack via EXEC-P1-001 does **not** require Owner) | OPEN (TEMP allowed) |
 | BLK-008 | DG-VERSION conflicts | Spec vs 建设方案 | OPEN per 08 |
 
 **MVP Scope Exception (Commerce):** Only Owner may file in `context/decisions.md` if declaring MVP Ready without Commerce Completed.
@@ -2109,7 +2120,7 @@ Authoritative criteria: **08 §22** (do not redefine).
 
 | Check | Result |
 |-------|--------|
-| 08 unchanged by this task | **PASS** (09 create-only) |
+| 08 unchanged by this task | **PASS** (09 mechanical patch only; 08 untouched) |
 | Phase numbers = 08 (0–12) | **PASS** |
 | P0/P1/P2 ≠ Phase | **PASS** |
 | Tasks trace to 08/SoT | **PASS** |
@@ -2136,9 +2147,27 @@ Authoritative criteria: **08 §22** (do not redefine).
 | Date | Change |
 |------|--------|
 | 2026-08-29 | **v1.0 ACTIVE** — Initial Development Execution Plan from repository evidence + frozen 08 operationalization |
+| 2026-08-29 | **FINAL MECHANICAL PATCH** — Canonical Task ID consistency in DAG/Ledger/Maps; TEMP Engineering Decision (framework/HTTP/dev DB) no longer Owner-blocks; EXEC-P1-001 TEMP path |
 
 ---
 
+
+## 39. Validation Notes (FINAL MECHANICAL PATCH)
+
+| Check | Result |
+|-------|--------|
+| Canonical Task IDs in Registry (`EXEC-Px-xxx`) | PASS — 58 unique |
+| Task Dependencies fields | PASS — Canonical IDs; no char-array serialization |
+| DAG / Ledger / Maps Task refs | PASS — abbreviated `P0:001` / ledger `P1` deps repaired |
+| Priority `P0/P1/P2` vs Phase vs EXEC ID | PASS — not conflated |
+| TEMP Engineering Decision | PASS — TEMP stack/HTTP/etc. continue; formal Gates still STOP |
+| EXEC-P1-001 | PASS — BACKLOG TEMP path; not Owner-BLOCKED for TEMP |
+| Self-deps / obvious cycles | PASS — none detected |
+| UNRESOLVED REFERENCE | none |
+| 00–08 modified | **NO** |
+| Execution tasks run this patch | **NO** |
+
+---
 # End of Development Execution Plan
 
-**Next Cursor action:** Execute `EXEC-P0-001` (READY). Do not modify `docs/08-development-plan.md`.
+**Next Cursor action (after this patch):** Execute `EXEC-P0-001` (READY). Do not modify `docs/08-development-plan.md`. This patch did **not** execute any EXEC task.
