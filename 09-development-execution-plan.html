@@ -1,0 +1,7168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AINOVUS — Development Execution Plan</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --text: #1a1d23;
+    --muted: #5c6570;
+    --border: #e2e6eb;
+    --accent: #1f6feb;
+    --accent-soft: #e8f0fe;
+    --code-bg: #f0f3f7;
+    --thead: #f0f4f8;
+    --blockquote: #eef2f7;
+    --sidebar-w: 280px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text);
+    background: var(--bg);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    min-height: 100vh;
+  }
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: auto;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 12px 40px;
+  }
+  .sidebar h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 0 12px 12px;
+    font-weight: 600;
+  }
+  .toc-item {
+    display: block;
+    padding: 5px 10px;
+    margin: 1px 0;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12.5px;
+    line-height: 1.4;
+    border-radius: 6px;
+    word-break: break-word;
+  }
+  .toc-item:hover { background: var(--accent-soft); color: var(--accent); }
+  .toc-item.depth-1 { font-weight: 600; color: var(--text); font-size: 13px; }
+  .main {
+    padding: 32px 40px 80px;
+    max-width: 960px;
+  }
+  .doc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px 48px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  h1 { font-size: 1.85rem; margin: 0 0 1rem; line-height: 1.3; }
+  h2 {
+    font-size: 1.35rem;
+    margin: 2.2rem 0 0.85rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+  }
+  h2:first-of-type { border-top: none; padding-top: 0; }
+  h3 { font-size: 1.1rem; margin: 1.6rem 0 0.6rem; }
+  h4 { font-size: 1rem; margin: 1.2rem 0 0.5rem; }
+  p { margin: 0.7rem 0; }
+  a { color: var(--accent); }
+  blockquote {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    background: var(--blockquote);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    color: var(--muted);
+  }
+  blockquote p { margin: 0.35rem 0; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88em;
+    background: var(--code-bg);
+    padding: 0.12em 0.4em;
+    border-radius: 4px;
+  }
+  pre {
+    background: #1e2430;
+    color: #e6edf3;
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 13.5px;
+    display: block;
+    overflow-x: auto;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--thead); font-weight: 600; white-space: nowrap; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin: 0.25rem 0; }
+  strong { font-weight: 600; }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .toc-toggle {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 20;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(31,111,235,0.35);
+    cursor: pointer;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar {
+      position: fixed;
+      left: 0; top: 0;
+      width: min(86vw, 320px);
+      transform: translateX(-105%);
+      transition: transform 0.2s ease;
+      z-index: 30;
+      box-shadow: 4px 0 24px rgba(0,0,0,0.12);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .toc-toggle { display: block; }
+    .main { padding: 16px; }
+    .doc { padding: 24px 18px; border-radius: 8px; }
+  }
+  @media print {
+    .sidebar, .toc-toggle { display: none !important; }
+    .layout { display: block; }
+    .main { max-width: none; padding: 0; }
+    .doc { border: none; box-shadow: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<button class="toc-toggle" type="button" onclick="document.querySelector('.sidebar').classList.toggle('open')">目录</button>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>目录</h2>
+    <a class="toc-item depth-1" style="padding-left:0px" href="#ainovus-development-execution-plan">AINOVUS — Development Execution Plan</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#0-document-status-amp-governance">0. Document Status &amp; Governance</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#1-purpose">1. Purpose</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#2-relationship-to-0008">2. Relationship to 00–08</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#3-frozen-sot-rules">3. Frozen SoT Rules</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#4-repository-evidence-baseline">4. Repository Evidence Baseline</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#41-flutter-ainovus-app">4.1 Flutter (ainovus-app/)</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#42-backend-admin-infra">4.2 Backend / Admin / Infra</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#5-current-implementation-status">5. Current Implementation Status</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#6-execution-model">6. Execution Model</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#7-task-state-machine">7. Task State Machine</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#8-decision-blocker-model">8. Decision / Blocker Model</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#when-cursor-must-stop-owner-decision">When Cursor MUST STOP (Owner Decision)</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#when-cursor-must-not-stop">When Cursor must NOT stop</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#decision-authority-project-hierarchy">Decision authority (project hierarchy)</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#9-execution-rules-for-cursor">9. Execution Rules for Cursor</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#10-phase-0-execution-tasks">10. Phase 0 Execution Tasks</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p0-001-confirm-sot-availability">EXEC-P0-001 — Confirm SoT availability</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p0-002-confirm-flutter-prototype-runs">EXEC-P0-002 — Confirm Flutter prototype runs</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p0-003-confirm-apiadmin-empty-state">EXEC-P0-003 — Confirm API/Admin empty state</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p0-004-publish-gate-snapshot-for-execution">EXEC-P0-004 — Publish Gate snapshot for execution</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p0-005-execution-environment-conventions">EXEC-P0-005 — Execution environment conventions</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#11-phase-1-execution-tasks">11. Phase 1 Execution Tasks</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p1-001-owner-backend-stack-gate-dg-db-framework">EXEC-P1-001 — Owner: Backend stack gate (DG-DB / framework)</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p1-002-scaffold-ainovus-api-project-temp-stack">EXEC-P1-002 — Scaffold ainovus-api project (TEMP stack)</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p1-003-implement-get-health-apiv1-prefix-envelope">EXEC-P1-003 — Implement GET /health + /api/v1 prefix + envelope</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p1-004-client-add-http-dependency-apiclient-shell">EXEC-P1-004 — Client: add HTTP dependency + ApiClient shell</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p1-005-define-catalogrepository-interface-models-mapping-plan">EXEC-P1-005 — Define CatalogRepository interface + models mapping plan</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p1-006-implement-mockcatalogrepository">EXEC-P1-006 — Implement MockCatalogRepository</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p1-007-feature-flag-useremote-wiring-point">EXEC-P1-007 — Feature flag useRemote + wiring point</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p1-008-verify-flutterapi-health-integration-optional-early">EXEC-P1-008 — Verify Flutter↔API health integration (optional early)</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#12-phase-2-execution-tasks">12. Phase 2 Execution Tasks</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p2-001-seed-minimal-catalog-data-api">EXEC-P2-001 — Seed minimal Catalog data (API)</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p2-002-implement-catalog-read-apis">EXEC-P2-002 — Implement Catalog read APIs</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p2-003-remotecatalogrepository">EXEC-P2-003 — RemoteCatalogRepository</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p2-004-wire-homescreen-to-catalogrepository">EXEC-P2-004 — Wire HomeScreen to CatalogRepository</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p2-005-wire-searchscreen-detailscreen">EXEC-P2-005 — Wire SearchScreen + DetailScreen</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p2-006-catalog-integration-verification-remote-default-intent">EXEC-P2-006 — Catalog integration verification (Remote default intent)</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#13-phase-3-execution-tasks">13. Phase 3 Execution Tasks</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p3-001-dg-auth-dg-guest-owner-decision">EXEC-P3-001 — DG-AUTH / DG-GUEST Owner Decision</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p3-002-audit-login-ui-amp-session-gaps">EXEC-P3-002 — Audit Login UI &amp; session gaps</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p3-003-authrepository-interface-secure-storage-selection">EXEC-P3-003 — AuthRepository interface + secure storage selection</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p3-004-backend-auth-endpoints-temp-or-real">EXEC-P3-004 — Backend Auth endpoints (TEMP or real)</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p3-005-wire-loginscreen-session-restore-logout">EXEC-P3-005 — Wire LoginScreen + session restore + logout</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p3-006-auth-tests-attach-bearer-to-apiclient">EXEC-P3-006 — Auth tests + attach bearer to ApiClient</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#14-phase-4-execution-tasks">14. Phase 4 Execution Tasks</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p4-001-backend-access-decision-api">EXEC-P4-001 — Backend Access decision API</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p4-002-backend-playback-session-api">EXEC-P4-002 — Backend Playback Session API</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p4-003-client-accessrepository-quarantine-mock-resolver">EXEC-P4-003 — Client AccessRepository; quarantine Mock resolver</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p4-004-wire-playerscreen-to-access-session-re-fetch-on-episode-change">EXEC-P4-004 — Wire PlayerScreen to Access + Session; re-fetch on episode change</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p4-005-media-poc-note-dg-media">EXEC-P4-005 — Media POC note (DG-MEDIA)</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p4-006-phase-4-verification">EXEC-P4-006 — Phase 4 verification</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#15-phase-5-execution-tasks">15. Phase 5 Execution Tasks</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p5-001-backend-progress-apis">EXEC-P5-001 — Backend Progress APIs</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p5-002-backend-my-list-apis">EXEC-P5-002 — Backend My List APIs</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p5-003-client-progressrepository-player-reporting">EXEC-P5-003 — Client ProgressRepository + Player reporting</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p5-004-wire-mylistscreen-to-remote-lists">EXEC-P5-004 — Wire MyListScreen to remote lists</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p5-005-phase-5-verification">EXEC-P5-005 — Phase 5 verification</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#16-phase-6-execution-tasks">16. Phase 6 Execution Tasks</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p6-001-dg-pay-owner-decision">EXEC-P6-001 — DG-PAY Owner Decision</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p6-002-backend-membership-plans-status">EXEC-P6-002 — Backend Membership plans + status</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p6-003-commerce-intent-grant-webhook-boundary">EXEC-P6-003 — Commerce Intent + Grant + Webhook boundary</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p6-004-wire-paywall-payment-screens-re-fetch-access-on-success">EXEC-P6-004 — Wire Paywall + Payment screens; re-fetch Access on success</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p6-005-commerce-verification-vs-dg-pay-state">EXEC-P6-005 — Commerce verification vs DG-PAY state</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#17-phase-7-execution-tasks">17. Phase 7 Execution Tasks</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p7-001-dg-coins-decision-block-production-wallet">EXEC-P7-001 — DG-COINS Decision (block production wallet)</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p7-002-wallet-apis-client-only-if-dg-coins-enabled">EXEC-P7-002 — Wallet APIs + client (ONLY if DG-COINS Enabled)</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#18-phase-8-execution-tasks">18. Phase 8 Execution Tasks</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p8-001-scaffold-ainovus-admin-reactnext-clientplanned">EXEC-P8-001 — Scaffold ainovus-admin (React/Next CLIENT/PLANNED)</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p8-002-admin-auth-appadmin-credential-separation">EXEC-P8-002 — Admin auth + App/Admin credential separation</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p8-003-dramaepisode-crud-temp-publish-state">EXEC-P8-003 — Drama/Episode CRUD + TEMP publish state</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p8-004-verify-admin-publish-app-catalog-sees-drama">EXEC-P8-004 — Verify Admin publish → App Catalog sees drama</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#19-phase-9-execution-tasks">19. Phase 9 Execution Tasks</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p9-001-backend-get-for-youfeed-non-algorithmic-ok">EXEC-P9-001 — Backend GET /for-you/feed (non-algorithmic OK)</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p9-002-foryourepository-wire-foryouscreen">EXEC-P9-002 — ForYouRepository + wire ForYouScreen</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p9-003-watch-full-detail-player-integration-verify">EXEC-P9-003 — Watch Full → Detail → Player integration verify</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#20-phase-10-execution-tasks">20. Phase 10 Execution Tasks</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p10-001-api-request-logging-requestid-already-enforced">EXEC-P10-001 — API request logging + requestId already enforced</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p10-002-dg-push-devices-api-preparatory">EXEC-P10-002 — DG-PUSH / devices API preparatory</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p10-003-analytics-events-api-optional-stub">EXEC-P10-003 — Analytics events API optional stub</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#21-phase-11-execution-tasks">21. Phase 11 Execution Tasks</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p11-001-production-profile-useremote-default-true-strip-mock-access-authority">EXEC-P11-001 — Production profile: useRemote default true; strip Mock Access authority</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p11-002-execute-critical-paths-ai-applicable">EXEC-P11-002 — Execute Critical Paths A–I (applicable)</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p11-003-mvp-ready-criteria-evidence-matrix">EXEC-P11-003 — MVP Ready Criteria evidence matrix</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p11-004-regression-five-tab-ia-for-youplayer-controls">EXEC-P11-004 — Regression: five-tab IA + For You≠Player + Controls</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#22-phase-12-execution-tasks">22. Phase 12 Execution Tasks</a>
+<a class="toc-item depth-3" style="padding-left:24px" href="#exec-p12-001-post-mvp-backlog-intake-no-auto-implement">EXEC-P12-001 — Post-MVP backlog intake (no auto-implement)</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#23-dependency-dag">23. Dependency DAG</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#24-parallel-execution-rules">24. Parallel Execution Rules</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#25-flutter-execution-map">25. Flutter Execution Map</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#26-backend-execution-map">26. Backend Execution Map</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#27-admin-execution-map">27. Admin Execution Map</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#28-media-playback-execution-map">28. Media / Playback Execution Map</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#29-commerce-execution-map">29. Commerce Execution Map</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#30-testing-amp-verification-plan">30. Testing &amp; Verification Plan</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#31-mvp-critical-path-mapping">31. MVP Critical Path Mapping</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#32-mvp-ready-mapping">32. MVP Ready Mapping</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#33-execution-ledger">33. Execution Ledger</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#34-blockers-owner-decisions">34. Blockers / Owner Decisions</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#35-change-control">35. Change Control</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#36-resume-recovery-protocol">36. Resume / Recovery Protocol</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#37-consistency-audit">37. Consistency Audit</a>
+<a class="toc-item depth-2" style="padding-left:12px" href="#38-change-history">38. Change History</a>
+<a class="toc-item depth-1" style="padding-left:0px" href="#end-of-development-execution-plan">End of Development Execution Plan</a>
+  </aside>
+  <main class="main">
+    <div class="meta">
+      <span class="badge">ACTIVE v1.0</span>
+      <span class="badge">2026-08-29</span>
+      <span class="badge">docs/09</span>
+    </div>
+    <article class="doc">
+<h1 id="ainovus-development-execution-plan">AINOVUS — Development Execution Plan</h1>
+<blockquote>
+<p>Document: <code>docs/09-development-execution-plan.md</code><br>Status: <strong>ACTIVE Execution Plan v1.0</strong><br>Last Updated: <strong>2026-08-29</strong><br>Upstream: <code>docs/00</code>–<code>08</code>（<strong>08 FROZEN</strong>）· <code>context/decisions.md</code> · Repository Evidence<br>Downstream: Cursor continuous implementation · Verification · MVP Ready evidence  </p>
+</blockquote>
+<p><strong>本文档回答：</strong> HOW / WHERE / WHICH tasks / dependencies / verification / when DONE / when STOP。<br><strong>本文档不是：</strong> 第二份 Development Plan；不重新定义产品；不修改冻结的 08；不实现业务代码（本文创建时）。</p>
+<p><strong>硬约束：</strong> 不修改 <code>docs/08-development-plan.md</code>。Phase 编号与 08 完全一致（Phase 0–12）。Priority <code>P0/P1/P2</code> ≠ Phase 编号。</p>
+<hr>
+<h2 id="0-document-status-amp-governance">0. Document Status &amp; Governance</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Role</td>
+<td>Execution-level SoT for Cursor continuous delivery</td>
+</tr>
+<tr>
+<td>Authority under</td>
+<td>Frozen <code>docs/08-development-plan.md</code> + ACTIVE 00–07 + <code>context/decisions.md</code></td>
+</tr>
+<tr>
+<td>Implementation code at create time</td>
+<td><strong>None</strong> (plan only)</td>
+</tr>
+<tr>
+<td>Backend / Admin</td>
+<td><strong>NOT STARTED</strong> (repo evidence)</td>
+</tr>
+<tr>
+<td>Flutter</td>
+<td>CURRENT UI Prototype <code>ainovus-app</code> <strong>0.10.100</strong> + DEMO data</td>
+</tr>
+</tbody></table>
+<p>If 09 conflicts with 08: <strong>08 wins</strong>; record <code>BLOCKED / OWNER DECISION REQUIRED</code> in §34. Do not edit 08.</p>
+<hr>
+<h2 id="1-purpose">1. Purpose</h2>
+<p>Operationalize frozen 08 into executable, verifiable Cursor tasks so that a new session can:</p>
+<ol>
+<li>Read this document  </li>
+<li>Find the first <strong>READY</strong> task  </li>
+<li>Implement → Verify → Record evidence  </li>
+<li>Continue until STOP conditions</li>
+</ol>
+<p>Eliminate human prompt-per-task loops for ordinary engineering work.</p>
+<hr>
+<h2 id="2-relationship-to-0008">2. Relationship to 00–08</h2>
+<table>
+<thead>
+<tr>
+<th>Doc</th>
+<th>Role vs 09</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>00–05</td>
+<td>Product / BR / UF / UI semantics — <strong>preserve</strong>; do not redesign</td>
+</tr>
+<tr>
+<td>06</td>
+<td>Architecture boundaries — follow</td>
+</tr>
+<tr>
+<td>07</td>
+<td>API <strong>TARGET contract</strong> — implement against; do not invent endpoints</td>
+</tr>
+<tr>
+<td><strong>08</strong></td>
+<td><strong>WHAT / WHEN / Gates / MVP Ready</strong> — <strong>FROZEN</strong>; 09 only executes</td>
+</tr>
+<tr>
+<td>decisions.md</td>
+<td>DEC-003…005 + future Owner decisions</td>
+</tr>
+</tbody></table>
+<p>09 must <strong>not</strong> duplicate 08 narrative. 09 maps 08 Phases → <code>EXEC-P*-*</code> tasks.</p>
+<hr>
+<h2 id="3-frozen-sot-rules">3. Frozen SoT Rules</h2>
+<ol>
+<li><strong>Do not modify</strong> <code>docs/08-development-plan.md</code>.  </li>
+<li>Production / Integration <strong>default Remote Repository</strong>; Mock = dev/test/controlled fallback only.  </li>
+<li><strong>No Production Mock Access Rule</strong>; Access = <strong>Server authoritative</strong> (ARCH-001).  </li>
+<li>For You = <strong>Clip Feed</strong> ≠ Player; Watch Full → <strong>Detail</strong> → Player (DEC-003).  </li>
+<li>Commerce complete only if <strong>DG-PAY PASSED</strong> full sandbox loop; Intent Mock + Manual Grant ≠ Commerce Completed.  </li>
+<li>Coins only if <strong>DG-COINS Enabled</strong> (Phase 7 DEPENDENT).  </li>
+<li><strong>K8s Deferred</strong> (DEC-004) — not MVP.  </li>
+<li>Do not freeze Backend Framework / DB / Cloud / CDN / Payment / Auth / Push Providers unless Owner decides.  </li>
+<li>Admin publish lifecycle: inherit 00–07; else <strong>TEMP</strong> minimal states only (not CONFIRMED).  </li>
+<li>Preserve working Flutter prototype — incremental Repository migration, no full rewrite.</li>
+</ol>
+<hr>
+<h2 id="4-repository-evidence-baseline">4. Repository Evidence Baseline</h2>
+<p>Audited 2026-08-29.</p>
+<h3 id="41-flutter-ainovus-app">4.1 Flutter (<code>ainovus-app/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>Path / Fact</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Package</td>
+<td><code>ainovus_app</code> <strong>0.10.100+10100</strong>; SDK <code>^3.10.1</code></td>
+</tr>
+<tr>
+<td>Entry</td>
+<td><code>lib/main.dart</code> → Splash → <code>MainShell</code></td>
+</tr>
+<tr>
+<td>Shell / IA</td>
+<td><code>lib/screens/shell.dart</code> — Home / For You / Member / My List / Profile (<code>IndexedStack</code>)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td><code>home_screen.dart</code>, <code>for_you_screen.dart</code>, <code>member_screen.dart</code>, <code>my_list_screen.dart</code>, <code>profile_screen.dart</code>, <code>search_screen.dart</code>, <code>detail_screen.dart</code>, <code>player_screen.dart</code>, <code>login_screen.dart</code>, <code>paywall_sheet.dart</code>, <code>secondary_screens.dart</code>, …</td>
+</tr>
+<tr>
+<td>State</td>
+<td><code>lib/core/state/prototype_scope.dart</code> — theme/locale/tab only; <strong>no session</strong></td>
+</tr>
+<tr>
+<td>Mock</td>
+<td><code>lib/data/mock_data.dart</code>, <code>lib/data/for_you_clip.dart</code></td>
+</tr>
+<tr>
+<td>Access DEMO</td>
+<td><code>lib/core/playback/episode_access.dart</code> (<code>EpisodeAccessResolver</code>)</td>
+</tr>
+<tr>
+<td>Player</td>
+<td><code>video_player</code> + <strong>local assets</strong>; <code>episode_navigation.dart</code>, <code>for_you_pool.dart</code></td>
+</tr>
+<tr>
+<td>HTTP / Repository</td>
+<td><strong>ABSENT</strong> (no dio/http client)</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td><code>test/widget_test.dart</code>, <code>test/episode_access_test.dart</code>, <code>test/for_you_clip_test.dart</code></td>
+</tr>
+<tr>
+<td>Orphan</td>
+<td><code>lib/screens/discover_screen.dart</code> — <strong>unreferenced</strong>; do not restore Discover IA</td>
+</tr>
+</tbody></table>
+<h3 id="42-backend-admin-infra">4.2 Backend / Admin / Infra</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Path</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>API</td>
+<td><code>ainovus-api/</code></td>
+<td><strong>NOT STARTED</strong> (empty except <code>.DS_Store</code>)</td>
+</tr>
+<tr>
+<td>Admin</td>
+<td><code>ainovus-admin/</code></td>
+<td><strong>NOT STARTED</strong> (empty)</td>
+</tr>
+<tr>
+<td>Docker / CI / scripts / <code>.env*</code> / DB migrations</td>
+<td>—</td>
+<td><strong>ABSENT</strong></td>
+</tr>
+<tr>
+<td>Package mgr (app)</td>
+<td><code>ainovus-app/pubspec.yaml</code></td>
+<td>PRESENT</td>
+</tr>
+<tr>
+<td>Package mgr (api/admin)</td>
+<td>—</td>
+<td>ABSENT</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="5-current-implementation-status">5. Current Implementation Status</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Five-tab UI</td>
+<td>CURRENT UI</td>
+</tr>
+<tr>
+<td>Catalog / Search / Detail data</td>
+<td>CURRENT DEMO (<code>MockData</code>)</td>
+</tr>
+<tr>
+<td>For You</td>
+<td>CURRENT UI + DEMO clips</td>
+</tr>
+<tr>
+<td>Player UX</td>
+<td>CURRENT UI + DEMO media/access</td>
+</tr>
+<tr>
+<td>Auth</td>
+<td>DEMO UI only</td>
+</tr>
+<tr>
+<td>Progress / My List</td>
+<td>DEMO filters on MockData</td>
+</tr>
+<tr>
+<td>Membership / Paywall</td>
+<td>DEMO UI</td>
+</tr>
+<tr>
+<td>Wallet / Coins</td>
+<td>DEMO / <strong>DEPENDENT</strong></td>
+</tr>
+<tr>
+<td>Backend API</td>
+<td><strong>NOT STARTED</strong></td>
+</tr>
+<tr>
+<td>Admin CMS</td>
+<td><strong>NOT STARTED</strong></td>
+</tr>
+<tr>
+<td>Observability / Push / Analytics</td>
+<td><strong>NOT STARTED</strong></td>
+</tr>
+<tr>
+<td>Testing</td>
+<td>PARTIAL (3 test files)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="6-execution-model">6. Execution Model</h2>
+<pre><code class="language-text">START → Read 09 + relevant SoT → Inspect repo
+  → Select first READY task → Execute → Verify → Record evidence
+  → Update Execution Ledger (§33) → Recalculate READY
+  → Continue until STOP
+</code></pre>
+<p><strong>Task types:</strong> IMPLEMENTATION | VERIFICATION | DECISION/BLOCKER  </p>
+<p><strong>Migration path (mandatory for Mock→Remote):</strong><br>Existing Screen → Interface → Mock Repo → Remote Repo → Integration → Verify → Mock removed from Production authority.</p>
+<p><strong>Single-executor assumption:</strong> plan works for one Cursor session / one developer; parallel marks are optional only.</p>
+<hr>
+<h2 id="7-task-state-machine">7. Task State Machine</h2>
+<pre><code class="language-text">BACKLOG → READY → IN_PROGRESS → IMPLEMENTED → VERIFYING → VERIFIED → DONE
+                              ↘ BLOCKED
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BACKLOG</td>
+<td>Dependencies or gates not met</td>
+</tr>
+<tr>
+<td>READY</td>
+<td>Preconditions + deps DONE; not gate-blocked</td>
+</tr>
+<tr>
+<td>IN_PROGRESS</td>
+<td>Actively implementing</td>
+</tr>
+<tr>
+<td>IMPLEMENTED</td>
+<td>Code written; not yet verified</td>
+</tr>
+<tr>
+<td>VERIFYING</td>
+<td>Running checks</td>
+</tr>
+<tr>
+<td>VERIFIED</td>
+<td>Checks passed</td>
+</tr>
+<tr>
+<td>DONE</td>
+<td>Verified + evidence recorded in ledger</td>
+</tr>
+<tr>
+<td>BLOCKED</td>
+<td>Owner Decision / external gate / SoT conflict</td>
+</tr>
+</tbody></table>
+<p><strong>DONE requires verification.</strong> Writing code alone ≠ DONE.</p>
+<hr>
+<h2 id="8-decision-blocker-model">8. Decision / Blocker Model</h2>
+<h3 id="when-cursor-must-stop-owner-decision">When Cursor MUST STOP (Owner Decision)</h3>
+<p>A–J per prompt 09 §10 (undefined product; SoT conflict; Decision Gate; frozen SoT change; invent BR; change API contract; Auth/Pay/Coins/Guest unresolved for production; unauthorized destructive migration; unsafe security inference; violate 08).</p>
+<p><strong>Stop report template:</strong></p>
+<pre><code class="language-text">BLOCKER ID:
+TASK ID:
+PROBLEM:
+EVIDENCE:
+IMPACT:
+OPTIONS:
+RECOMMENDED OPTION:
+REQUIRED OWNER DECISION:
+</code></pre>
+<h3 id="when-cursor-must-not-stop">When Cursor must NOT stop</h3>
+<p>Naming, helpers, test layout, HTTP client internals, adapting to existing code, package API changes, fixing own test failures, minimal refactors required by current task.</p>
+<h3 id="decision-authority-project-hierarchy">Decision authority (project hierarchy)</h3>
+<ol>
+<li>Explicit current EXEC task  </li>
+<li>Frozen 08  </li>
+<li>07 API Spec  </li>
+<li>06 Architecture  </li>
+<li>00–05 product/BR/UF/UI  </li>
+<li><code>context/decisions.md</code>  </li>
+<li>Existing repository  </li>
+<li>Normal engineering judgment</li>
+</ol>
+<p>Conflict → STOP; do not silent-pick.</p>
+<hr>
+<h2 id="9-execution-rules-for-cursor">9. Execution Rules for Cursor</h2>
+<ol>
+<li>Never edit <code>docs/08-development-plan.md</code>.  </li>
+<li>Prefer reuse; minimal change; preserve five-tab IA and Player/For You semantics.  </li>
+<li>Do not invent providers or mark DEMO as Production complete.  </li>
+<li>After each DONE: update §33 Ledger + <code>context/handover.md</code> + <code>tasks/current-task.md</code> lightly.  </li>
+<li>On ordinary failure: inspect → repair → re-verify (do not ask Owner).  </li>
+<li>On gate-blocked production claim: use TEMP / preparatory / BLOCKED as defined in task.  </li>
+<li>Production configs: <code>useRemote=true</code> default; no Mock Access authority.  </li>
+<li>Resume: re-read ledger; if partial task found, repair before starting new READY task.</li>
+</ol>
+<hr>
+<h2 id="10-phase-0-execution-tasks">10. Phase 0 Execution Tasks</h2>
+<blockquote>
+<p>Baseline &amp; Readiness only — not a second analysis project.</p>
+</blockquote>
+<h3 id="exec-p0-001-confirm-sot-availability">EXEC-P0-001 — Confirm SoT availability</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 0</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-01</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>READY</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Verify docs/00–08 and decisions.md readable; record versions/status headers.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 0 readiness</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>Repo present</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>docs/00–08; context/decisions.md; AGENTS.md</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td><code>docs/</code>, <code>context/decisions.md</code></td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Read-only confirmation checklist in ledger notes</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not rewrite SoT</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Open each docs/0x header Status 2) Confirm 08 FROZEN note in 09 3) Note open Gates list from 08 §23</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>docs/* (read)</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>All SoT bodies (no edits)</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Checklist complete in evidence note</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>All ACTIVE docs present; 08 marked frozen for execution</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>Markdown note with file list + Gate IDs OPEN</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Gates listed; no SoT edits</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>If a doc missing → BLOCKED</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p0-002-confirm-flutter-prototype-runs">EXEC-P0-002 — Confirm Flutter prototype runs</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 0</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-01</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>READY</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Run or document how to run ainovus-app; confirm five tabs reachable.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Preserve prototype (DP-04)</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>Flutter SDK available</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 0, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 §5; README</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>ainovus-app/pubspec.yaml; lib/screens/shell.dart</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Document run command + smoke observation</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No feature changes</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) <code>cd ainovus-app &amp;&amp; flutter pub get</code> 2) <code>flutter analyze</code> (note issues) 3) Record run command from README</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>README.md (read)</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>lib/**</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>analyze exit recorded; five-tab paths confirmed from code</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Prototype confirmed runnable or blockers listed</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>Command output excerpt</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>No code change required for DONE</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>If Flutter missing → BLOCKED env</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p0-003-confirm-apiadmin-empty-state">EXEC-P0-003 — Confirm API/Admin empty state</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 0</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-01</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>PARALLEL-SAFE</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>READY</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Reconfirm ainovus-api and ainovus-admin NOT STARTED.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Evidence-first; avoid false DONE</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 0, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 §0; 07 §0</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>ainovus-api/; ainovus-admin/</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>List directory contents in evidence</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not scaffold yet (Phase 1)</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) ls both dirs 2) Confirm no package manifests</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Empty/not-started confirmed</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>ls output</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>Matches 08 NOT STARTED</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>If unexpected code found → STOP Owner (status conflict)</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>VERIFICATION</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p0-004-publish-gate-snapshot-for-execution">EXEC-P0-004 — Publish Gate snapshot for execution</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 0</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-01</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>DECISION/BLOCKER</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>READY</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Create execution-facing Gate register copy in 09 ledger (status OPEN unless Owner updated decisions).</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 DG-* must gate dependent work</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>EXEC-P0-001</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 0, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 §23; decisions.md</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>08 Decision Gate Register</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Fill §34 initial OPEN gates</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not close gates</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Copy Gate IDs 2) Mark OPEN/UNKNOWN from decisions 3) Link blocking EXEC tasks</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>— (use §34)</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>08</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>§34 populated</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>All DG-* listed</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>§34 table</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>No silent PASSED</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>If Owner already passed a gate in decisions → reflect evidence</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p0-005-execution-environment-conventions">EXEC-P0-005 — Execution environment conventions</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 0</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-01</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Document local env conventions: Flutter path, future API base URL placeholder, feature flag naming <code>useRemote</code>.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Phase 1 needs conventions without locking providers</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P0-002</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 0, -, 0, 0, 2, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 Phase 1; 07 path prefix</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>No .env.example today</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Add <code>docs</code> note inside 09 §4 or <code>ainovus-app</code> README section only if needed; prefer 09 appendix note</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not choose cloud/DB</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Define placeholder <code>API_BASE_URL</code> TBD 2) Define <code>useRemote</code> default false in debug / true in production profile intent 3) Record in 09 evidence</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>ainovus-app/README if exists</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>PATH TO CONFIRM: optional <code>.env.example</code> later in P1</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Production secrets</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Conventions written</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Cursor can start P1 without guessing flag names</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>Text in ledger</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>P0 complete → unlock P1 READY</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h2 id="11-phase-1-execution-tasks">11. Phase 1 Execution Tasks</h2>
+<blockquote>
+<p>Shared Foundation: Client Repository skeleton + Backend scaffold. Framework/DB <strong>TBD</strong> — use DECISION tasks; do not freeze vendors.</p>
+</blockquote>
+<h3 id="exec-p1-001-owner-backend-stack-gate-dg-db-framework">EXEC-P1-001 — Owner: Backend stack gate (DG-DB / framework)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 1</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-02</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>DECISION/BLOCKER</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>BLOCKED-BY-GATE</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BLOCKED</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Obtain Owner decision OR proceed with TEMP scaffold marked TEMP (framework still TBD).</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Cannot silently pick framework (08 Non-Goals)</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>Phase 0 DONE</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 0, -, 0, 0, 5, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 Phase 1; DG-DB; 06</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>ainovus-api empty</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Decision record in decisions.md or BLOCKED</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not invent CONFIRMED stack</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) If Owner silent: create BLOCKED report OR Owner-approved TEMP stack labeled TEMP 2) Do not mark CONFIRMED</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>context/decisions.md</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>08</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Decision or explicit TEMP authorization</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Gate path clear for scaffold</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>Decision ID or BLOCKER</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Either TEMP authorized or BLOCKED</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Default STOP until Owner</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p1-002-scaffold-ainovus-api-project-temp-stack">EXEC-P1-002 — Scaffold ainovus-api project (TEMP stack)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 1</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-02</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Initialize API project under ainovus-api with health route capability planned.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 1 Backend</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P1-001 resolved TEMP/PASSED</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §4–5; 08 §6</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>ainovus-api/</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Create project skeleton + README</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No business endpoints yet; no provider lock beyond TEMP</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Init project 2) README run instructions 3) Config placeholder for DB URL TBD</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>ainovus-api/** (new)</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Flutter app</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Project builds/runs locally</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td><code>/</code> or health route compilable next task</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tree + run output</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Scaffold exists</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Stack conflict → STOP</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p1-003-implement-get-health-apiv1-prefix-envelope">EXEC-P1-003 — Implement GET /health + /api/v1 prefix + envelope</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 1</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-02</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Health endpoint; all API under <code>/api/v1</code>; unified success/error envelope + requestId per 07.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 1 Acceptance; 07 conventions</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P1-002</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 2, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §4–5; path-prefix rule in 08</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>07 envelope sections</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Implement middleware/helpers</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No Catalog yet</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Mount <code>/api/v1</code> 2) <code>GET /health</code> or <code>/api/v1/health</code> as 07 allows — prefer documented health 3) requestId on responses 4) error shape</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>ainovus-api/*</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>middleware/envelope modules PATH TO CONFIRM</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Client</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>curl health 200 + requestId; error sample</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Envelope matches 07</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>curl transcripts</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Contract smoke pass</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Ambiguous health path → follow 07; if conflict STOP</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p1-004-client-add-http-dependency-apiclient-shell">EXEC-P1-004 — Client: add HTTP dependency + ApiClient shell</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 1</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-02</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>PARALLEL-SAFE</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Add HTTP client dependency; create thin ApiClient with base URL + requestId header hook.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Repository foundation</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P0 done</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 0, -, 0, 0, 5, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07; 08 Phase 1 Client</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>pubspec.yaml lacks http/dio</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Add dep + ApiClient</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No UI rewrite; do not pick analytics SDKs</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Choose http or dio via engineering judgment (not SoT lock) 2) ApiClient 3) parse envelope helper</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>ainovus-app/pubspec.yaml</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>lib/core/network/* PATH TO CONFIRM</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>screens/** business logic</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Unit test envelope parse</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Client can call health when API up</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>test output</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>ApiClient exists</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p1-005-define-catalogrepository-interface-models-mapping-plan">EXEC-P1-005 — Define CatalogRepository interface + models mapping plan</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 1</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-02</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Introduce repository interfaces for home/dramas/search without wiring all screens yet.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Migration path Interface first</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P1-004</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 4, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 DP-05; 07 Catalog</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>MockData in lib/data/mock_data.dart</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Interfaces + DTO mappers stubs</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not remove MockData yet</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Define interfaces 2) Map DramaItem fields carefully 3) Keep screens compiling</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>lib/data/mock_data.dart (read)</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>lib/data/repositories/* PATH TO CONFIRM</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Player access logic</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Analyzer clean</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Interfaces compile</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>analyze</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Ready for Mock impl</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p1-006-implement-mockcatalogrepository">EXEC-P1-006 — Implement MockCatalogRepository</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 1</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-02</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Wrap existing MockData behind CatalogRepository.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Keep prototype working during migration</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P1-005</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 5, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 DP-04/05</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>mock_data.dart</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Mock repo impl</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No remote yet</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Implement 2) Optional DI/factory 3) Default still mock</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>lib/data/repositories/mock_*</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>DiscoverScreen orphan policy unchanged</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Unit tests vs MockData</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Home data via mock repo possible</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>test</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Mock repo DONE</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p1-007-feature-flag-useremote-wiring-point">EXEC-P1-007 — Feature flag useRemote + wiring point</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 1</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-02</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Introduce <code>useRemote</code> (debug default false; document production default true).</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Mock/Remote rule</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P1-006</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 6, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 Phase 1; Production Remote rule</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>prototype_scope.dart</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Flag + repository selector</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not enable remote in prod without API</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Flag source (env/compile) 2) Selector returns Mock</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>lib/core/state/prototype_scope.dart</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>lib/core/config/*</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>UI semantics</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Flag toggles repo in debug</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Selector works</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>test or manual note</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Foundation client complete enough for P2</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p1-008-verify-flutterapi-health-integration-optional-early">EXEC-P1-008 — Verify Flutter↔API health integration (optional early)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 1</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-02</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>PARALLEL-SAFE</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>If API up: call health from debug screen or test; else document deferred to P2.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Prove pipe</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P1-003 + P1-004</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 3, &#39;, ,, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 4, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 Phase 1</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Integration smoke</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No catalog</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Point base URL to local API 2) GET health 3) Record</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>200 + envelope</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Health reachable from client or explicitly deferred with reason</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>curl/log</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>P1 exit</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>API down → defer not FAIL if documented</td>
+</tr>
+</tbody></table>
+<h2 id="12-phase-2-execution-tasks">12. Phase 2 Execution Tasks</h2>
+<blockquote>
+<p>Catalog Vertical Slice — Home / Detail / Search remote read.</p>
+</blockquote>
+<h3 id="exec-p2-001-seed-minimal-catalog-data-api">EXEC-P2-001 — Seed minimal Catalog data (API)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 2</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-04</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Provide seed dramas/episodes/categories sufficient for Home/Search/Detail (SQL/seed/TEMP admin-less).</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 2 Backend</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P1-003</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 3, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §8–11,§19; 08 §7</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>Empty API</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Seed mechanism TEMP</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Not full CMS (Phase 8)</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Persist minimal rows 2) IDs stable for client tests</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>seed files PATH TO CONFIRM</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Payment</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Seed list documented</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>≥1 drama with episodes</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>seed dump</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Ready for endpoints</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>DG-DB unresolved → TEMP store only</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p2-002-implement-catalog-read-apis">EXEC-P2-002 — Implement Catalog read APIs</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 2</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-04</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Implement GET /home, /dramas, /dramas/{id}, /dramas/{id}/episodes, /search, /categories under /api/v1.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 2; 07 Catalog</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P2-001</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 2, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 Catalog/Search/Home</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>07 endpoint catalog</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Handlers + tests</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No Access/Commerce</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Routes 2) Envelope 3) Contract tests</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>route modules PATH TO CONFIRM</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Auth optional for public read per 07</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>curl each endpoint</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Matches 07 fields needed for UI</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>curl + tests</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>API catalog read DONE</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Field conflict with UI → map adapter; SoT conflict STOP</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p2-003-remotecatalogrepository">EXEC-P2-003 — RemoteCatalogRepository</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 2</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-04</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Implement remote repo calling Catalog APIs.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Client remote path</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P1-007 + P2-002</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 7, &#39;, ,, &#39;, E, X, E, C, -, P, 2, -, 0, 0, 2, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 Phase 2 Client</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>ApiClient; interfaces</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Remote impl + error mapping</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not delete Mock</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) HTTP calls 2) Map DTO→UI models 3) Error states</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>remote_catalog_repository.dart PATH TO CONFIRM</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Player</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Unit/mockito or fake server tests</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Remote returns data when flag on</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tests</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Remote repo ready</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p2-004-wire-homescreen-to-catalogrepository">EXEC-P2-004 — Wire HomeScreen to CatalogRepository</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 2</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-04</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Home uses repository; preserve UI.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Incremental migration</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P2-003</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 2, -, 0, 0, 3, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>05 UI; 04 UF-02; 08</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>lib/screens/home_screen.dart</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Replace MockData direct reads</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No IA change</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Inject repo 2) loading/error/empty 3) Continue Watching still from progress field when available</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>home_screen.dart</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>shell.dart tab order</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Widget/manual smoke</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Home works mock+remote</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>screenshot or test</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Home migrated</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p2-005-wire-searchscreen-detailscreen">EXEC-P2-005 — Wire SearchScreen + DetailScreen</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 2</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-04</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Search and Detail via repository.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Critical paths A/B</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P2-004</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 2, -, 0, 0, 4, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>UF-03–05; 07</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>search_screen.dart; detail_screen.dart</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Wire repos; episode list from API when remote</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No Player access change yet</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Search 2) Detail + episodes 3) Navigate Player still local access DEMO until P4</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>search_screen.dart; detail_screen.dart</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>for_you_screen semantics</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Smoke A/B</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Search→Detail works remote</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Catalog client slice DONE</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p2-006-catalog-integration-verification-remote-default-intent">EXEC-P2-006 — Catalog integration verification (Remote default intent)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 2</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-04</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>With useRemote=true against local API: Splash→Home→Search→Detail; five tabs OK.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 2 Acceptance</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P2-005</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 2, -, 0, 0, 5, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 §7 Acceptance; Path A/B</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Run verification; record</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not claim Production deploy</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Flag on 2) Paths A/B 3) Confirm Mock not required</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Paths A/B pass</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Phase 2 Acceptance met</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>notes + optional screenshots</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Unlock P4 catalog dep; P9 feed may start</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Fail → fix before DONE</td>
+</tr>
+</tbody></table>
+<h2 id="13-phase-3-execution-tasks">13. Phase 3 Execution Tasks</h2>
+<blockquote>
+<p>Auth &amp; Session — <strong>DG-AUTH / DG-GUEST</strong> gated.</p>
+</blockquote>
+<h3 id="exec-p3-001-dg-auth-dg-guest-owner-decision">EXEC-P3-001 — DG-AUTH / DG-GUEST Owner Decision</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 3</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-05</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>DECISION/BLOCKER</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>BLOCKED-BY-GATE</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BLOCKED</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Resolve login method and guest policy OR authorize TEMP provider documented.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 3 GATE</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P1 foundation</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 7, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 DG-AUTH/GUEST; 07 §6; BR-AUTH</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>login_screen.dart DEMO only</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Update decisions.md</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not invent production IdP</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) STOP with options (email/OTP/OAuth/TEMP) 2) Wait Owner 3) Record</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>context/decisions.md</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>08 body</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Decision recorded</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>TEMP or PASSED documented</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>DEC id</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Unblocks Auth impl</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Until then Auth production tasks BLOCKED</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p3-002-audit-login-ui-amp-session-gaps">EXEC-P3-002 — Audit Login UI &amp; session gaps</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 3</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-05</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>PARALLEL-SAFE</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>READY</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Document current LoginScreen behavior and required session fields.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Prep without waiting forever</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 0, -, 0, 0, 2, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>04 UF-22/28; 05</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>lib/screens/login_screen.dart</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Read-only audit note in ledger</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No product change</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Read login_screen 2) List UI fields 3) Gap vs 07 Auth</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>login_screen.dart</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Audit note</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Gaps listed</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>note</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>READY for interface</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p3-003-authrepository-interface-secure-storage-selection">EXEC-P3-003 — AuthRepository interface + secure storage selection</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 3</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-05</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Define AuthRepository; choose secure storage package (engineering).</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Session foundation</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P3-001 path clear</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 3, -, 0, 0, 1, &#39;, ,, &#39;, E, X, E, C, -, P, 3, -, 0, 0, 2, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 Auth; 08 Phase 3</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>No session today</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Interfaces + storage wrapper</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No Coins</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Interface login/logout/refresh/me 2) Secure storage 3) Token model</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>pubspec.yaml</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>lib/data/repositories/auth_*; lib/core/session/*</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Mock Access</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Analyzer clean; storage roundtrip test</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Interfaces + storage work</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tests</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Ready for API</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>If P3-001 BLOCKED → this stays BACKLOG</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p3-004-backend-auth-endpoints-temp-or-real">EXEC-P3-004 — Backend Auth endpoints (TEMP or real)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 3</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-05</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Implement POST /auth/login</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Server session</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P1-003 + P3-001</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 3, &#39;, ,, &#39;, E, X, E, C, -, P, 3, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §6–7</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Auth routes + password/TEMP issuer</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not claim final IdP</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Endpoints 2) Token issue 3) Auth middleware</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>auth modules PATH TO CONFIRM</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Commerce</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Contract tests</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Login returns token; /me works</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tests/curl</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Auth API READY</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p3-005-wire-loginscreen-session-restore-logout">EXEC-P3-005 — Wire LoginScreen + session restore + logout</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 3</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-05</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Replace DEMO pop-only login with AuthRepository; Profile logout; restore on launch.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Path H</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P3-003 + P3-004</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 3, -, 0, 0, 3, &#39;, ,, &#39;, E, X, E, C, -, P, 3, -, 0, 0, 4, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>UF-22/28; 08</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>login_screen.dart; profile_screen.dart</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Wire UI; keep layout</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No paywall logic</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Login submit 2) Persist 3) Restore 4) Logout clears</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>login_screen.dart; profile_screen.dart; main.dart</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>For You pipeline</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Path H smoke</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Login→Me→Logout works</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Phase 3 core DONE</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p3-006-auth-tests-attach-bearer-to-apiclient">EXEC-P3-006 — Auth tests + attach bearer to ApiClient</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 3</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-05</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Unit/integration tests; ApiClient sends Authorization when session present.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Hardening</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P3-005</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 3, -, 0, 0, 5, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07; 08 testing</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>ApiClient</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Interceptor + tests</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Tests 2) 401 handling hook</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Tests pass; authorized calls work</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Auth verified</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>test log</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>P3 exit</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h2 id="14-phase-4-execution-tasks">14. Phase 4 Execution Tasks</h2>
+<blockquote>
+<p>Access / Entitlement / Playback — Server authoritative. Isolate Mock Access from Production.</p>
+</blockquote>
+<h3 id="exec-p4-001-backend-access-decision-api">EXEC-P4-001 — Backend Access decision API</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 4</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-06</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Implement access endpoint per 07 returning server AccessDecision.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>ARCH-001; 08 Phase 4</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P2-002 + P3-004</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 2, -, 0, 0, 2, &#39;, ,, &#39;, E, X, E, C, -, P, 3, -, 0, 0, 4, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §12; ARCH-001</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>EpisodeAccessResolver client mock</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Server rules engine minimal TEMP</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No payment grant yet (stub entitlements OK)</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Endpoint 2) Decision payload 3) Tests for free/locked</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>access service PATH TO CONFIRM</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Coins</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Contract tests</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Server decides play/lock</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tests</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Access API READY</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p4-002-backend-playback-session-api">EXEC-P4-002 — Backend Playback Session API</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 4</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-06</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Return stream URL / session for entitled playback (local/static URL OK; CDN TBD).</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Playback; DG-MEDIA soft</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P4-001</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 4, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 Playback; DG-MEDIA</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>Local mp4 assets in app</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Session endpoint</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not lock CDN vendor</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Session create 2) URL field 3) Expiry TBD minimal</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>playback session module</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Admin</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>curl session</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>URL returned when allowed</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>curl</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Session API READY</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>CDN choice → do not block MVP URL</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p4-003-client-accessrepository-quarantine-mock-resolver">EXEC-P4-003 — Client AccessRepository; quarantine Mock resolver</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 4</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-06</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Remote access repo; EpisodeAccessResolver only behind non-prod flag; never Production authority.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Mock Access ban</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P4-001 + P1-007</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 4, -, 0, 0, 1, &#39;, ,, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 7, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08; episode_access.dart</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>lib/core/playback/episode_access.dart</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Repo + gate mock</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not change For You≠Player</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Interface 2) Remote 3) Isolate mock 4) Update tests</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>episode_access.dart; episode_access_test.dart</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>access_repository*</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>for_you_screen nav rules</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Tests prove remote path; mock not used when useRemote</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Production path uses server</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tests</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Access client READY</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p4-004-wire-playerscreen-to-access-session-re-fetch-on-episode-change">EXEC-P4-004 — Wire PlayerScreen to Access + Session; re-fetch on episode change</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 4</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-06</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Each episode / AutoNext / sheet selection re-fetches Access; play via session URL when remote.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 4 Client; Path C</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P4-002 + P4-003</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 4, -, 0, 0, 2, &#39;, ,, &#39;, E, X, E, C, -, P, 4, -, 0, 0, 3, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>BR-PLAYER; UF-08–15; 05</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>player_screen.dart; episode_navigation.dart</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Wire fetch; keep UX controls always visible per 05</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not merge For You into Player</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) On open episode fetch access 2) Session URL to video_player network 3) Locked→paywall entry unchanged DEMO until P6</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>player_screen.dart; player_sheets.dart; episode_sheet.dart</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>for_you_screen.dart pipeline</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Path C smoke</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Swipe episodes re-check access</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Playback vertical slice core DONE</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Network media fail → fallback strategy without inventing CDN</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p4-005-media-poc-note-dg-media">EXEC-P4-005 — Media POC note (DG-MEDIA)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 4</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-06</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>PARALLEL-SAFE</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Document TEMP stream strategy; optional HLS later; no K8s.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>DG-MEDIA</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P4-002</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 4, -, 0, 0, 2, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>DG-MEDIA; DEC-004</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Short evidence note</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No provider lock</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Record current URL strategy 2) Open questions for Owner</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Note filed in §34 if decision needed</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>POC documented</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>note</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Non-blocking</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p4-006-phase-4-verification">EXEC-P4-006 — Phase 4 verification</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 4</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-06</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Catalog→Detail→Access→Play integration; no Mock Access with useRemote.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 4 Acceptance</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P4-004</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 4, -, 0, 0, 4, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08; Path C</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>E2E notes</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Remote on 2) Play entitled 3) Locked shows lock not false play</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Pass criteria</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Access server authoritative demonstrated</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>P4 DONE</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h2 id="15-phase-5-execution-tasks">15. Phase 5 Execution Tasks</h2>
+<blockquote>
+<p>Progress / Continue Watching / My List — Server authority.</p>
+</blockquote>
+<h3 id="exec-p5-001-backend-progress-apis">EXEC-P5-001 — Backend Progress APIs</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 5</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-08</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Implement GET/PUT progress per 07; server is authority.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 5; API-06</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P3-004 + P4-001</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 3, -, 0, 0, 4, &#39;, ,, &#39;, E, X, E, C, -, P, 4, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §13</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>Mock progress fields only</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Progress handlers + idempotent/last-write policy as 07</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No analytics events required</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Routes 2) Auth required 3) Tests</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>progress module PATH TO CONFIRM</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Coins</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Contract tests</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Progress persists across requests</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tests</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Progress API READY</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p5-002-backend-my-list-apis">EXEC-P5-002 — Backend My List APIs</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 5</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-09</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Implement /me/following</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 5</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P5-001</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 5, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §15</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>my_list_screen DEMO slices</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>List CRUD endpoints</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Push for reminders = later DG-PUSH</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Following 2) History 3) Reminders storage without push send</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>mylist module PATH TO CONFIRM</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>For You algorithm</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Contract tests</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Lists mutate server-side</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tests</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>My List API READY</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p5-003-client-progressrepository-player-reporting">EXEC-P5-003 — Client ProgressRepository + Player reporting</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 5</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-08</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Report progress from Player; Home Continue Watching from server when remote.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Path D</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P5-001 + P4-004</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 5, -, 0, 0, 1, &#39;, ,, &#39;, E, X, E, C, -, P, 4, -, 0, 0, 4, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08; UF Continue</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>player_screen.dart; home_screen.dart</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Wire progress put/get</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No UI redesign</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Repo 2) Periodic/on-pause put 3) Home continue source</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>player_screen.dart; home_screen.dart</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>progress_repository*</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>shell IA</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Path D smoke</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Continue Watching reflects server</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Progress client DONE</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p5-004-wire-mylistscreen-to-remote-lists">EXEC-P5-004 — Wire MyListScreen to remote lists</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 5</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-09</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Following/History/Reminders via repositories.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Path E</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P5-002</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 5, -, 0, 0, 2, &#39;, ,, &#39;, E, X, E, C, -, P, 5, -, 0, 0, 3, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>BR-MYLIST; 08</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>my_list_screen.dart</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Replace MockData.take filters</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not invent reminder push UX beyond SoT</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Load tabs 2) Follow/unfollow 3) Empty states</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>my_list_screen.dart; secondary_screens HistoryScreen</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>DiscoverScreen</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Path E smoke</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Lists sync</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Phase 5 DONE core</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p5-005-phase-5-verification">EXEC-P5-005 — Phase 5 verification</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 5</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-08</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Verify progress + lists with useRemote; regression five tabs.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Acceptance</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P5-004</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 5, -, 0, 0, 4, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 Phase 5</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Verification record</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Multi-step progress 2) Follow 3) History</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Server authority shown</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>P5 exit</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h2 id="16-phase-6-execution-tasks">16. Phase 6 Execution Tasks</h2>
+<blockquote>
+<p>Membership &amp; Commerce — <strong>DG-PAY</strong>. Fallback ≠ Commerce Completed.</p>
+</blockquote>
+<h3 id="exec-p6-001-dg-pay-owner-decision">EXEC-P6-001 — DG-PAY Owner Decision</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 6</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-10</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>DECISION/BLOCKER</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>BLOCKED-BY-GATE</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BLOCKED</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Resolve payment provider OR authorize sandbox adapter path; Scope Exception process if excluding Commerce from MVP.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 DG-PAY Resolution Rule</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P3 done</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 3, -, 0, 0, 6, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 §23 DG-PAY Rule; ARCH-003</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>paywall_sheet DEMO; MockData.paymentMethods</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>decisions.md update</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not invent production PSP as CONFIRMED</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) STOP with options 2) Owner PASSED sandbox provider OR Exception 3) Record</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>context/decisions.md</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>08</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Decision recorded</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Unblocks real commerce OR documents Exception</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>DEC/Exception id</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Clarify Commerce MVP path</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Until PASSED, full Path G BLOCKED</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p6-002-backend-membership-plans-status">EXEC-P6-002 — Backend Membership plans + status</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 6</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-10</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Implement plans/status APIs per 07.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 6</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P3-004</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 3, -, 0, 0, 4, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §16</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>member_screen DEMO</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Membership endpoints</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No Coins SKUs unless DG-COINS</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Plans 2) Status for user 3) Tests</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>membership module</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Wallet</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Contract tests</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Status readable</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tests</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Membership API READY</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p6-003-commerce-intent-grant-webhook-boundary">EXEC-P6-003 — Commerce Intent + Grant + Webhook boundary</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 6</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-10</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Implement intents, idempotency, grant entitlement, webhook/confirm boundary; adapter interface without locking PSP until DG-PAY PASSED.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Commerce complete loop</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P6-001 path + P6-002 + P4-001</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 6, -, 0, 0, 1, &#39;, ,, &#39;, E, X, E, C, -, P, 6, -, 0, 0, 2, &#39;, ,, &#39;, E, X, E, C, -, P, 4, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §17; 08 DG-PAY Rule</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Intent/grant services + adapter port</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not treat Manual Grant as complete Commerce</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) POST intents 2) Idempotency keys 3) Adapter interface 4) If PASSED: sandbox adapter; if NOT: mock intent+manual grant labeled FALLBACK only 5) Grant updates entitlements 6) Client must re-fetch access</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>commerce/* PATH TO CONFIRM</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Coins ledger</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Idempotency tests; grant tests</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Loop works per gate state</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tests</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Commerce backend READY-or-FALLBACK labeled</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Never mark fallback as Commerce Completed in ledger</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p6-004-wire-paywall-payment-screens-re-fetch-access-on-success">EXEC-P6-004 — Wire Paywall + Payment screens; re-fetch Access on success</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 6</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-10</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Replace DEMO success-as-authority; after success call Access refresh then Player.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Path G; ARCH-003</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P6-003 + P4-003</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 6, -, 0, 0, 3, &#39;, ,, &#39;, E, X, E, C, -, P, 4, -, 0, 0, 3, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08; paywall_sheet.dart</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>paywall_sheet.dart; secondary_screens Payment*</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Wire intent; handle success/fail/cancel</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No fake entitlement from success page alone</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Create intent 2) Provider/sandbox UX 3) On success refresh access 4) Failed/cancelled no grant</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>paywall_sheet.dart; secondary_screens.dart; member_screen.dart</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>For You</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Path G if DG-PAY PASSED</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Access refresh mandatory</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Client commerce wired</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>If only fallback — mark VERIFIED-FALLBACK not Commerce MVP</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p6-005-commerce-verification-vs-dg-pay-state">EXEC-P6-005 — Commerce verification vs DG-PAY state</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 6</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-10</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>If PASSED: full sandbox Path G + idempotency. If NOT: verify fallback only + Exception present before any MVP Ready claim.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 §22 Commerce criterion</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P6-004</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 6, -, 0, 0, 4, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 MVP Ready; DG-PAY Rule</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Verification matrix</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not claim Commerce Completed on fallback</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Check gate status 2) Run appropriate suite 3) Update ledger labels</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Suite matches gate</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Labels correct in ledger</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Phase 6 exit per gate</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Mismatch → FAIL not silent</td>
+</tr>
+</tbody></table>
+<h2 id="17-phase-7-execution-tasks">17. Phase 7 Execution Tasks</h2>
+<blockquote>
+<p>Wallet / Coins — <strong>DEPENDENT on DG-COINS</strong>. No production Coins if OPEN.</p>
+</blockquote>
+<h3 id="exec-p7-001-dg-coins-decision-block-production-wallet">EXEC-P7-001 — DG-COINS Decision (block production wallet)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 7</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-14</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>DECISION/BLOCKER</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>BLOCKED-BY-GATE</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BLOCKED</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Confirm Enabled/Disabled. If OPEN/Disabled: skip Wallet APIs; hide Coins SKU (<code>showCoinsOption</code>).</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>ARCH-004; 08 Phase 7</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 6, -, 0, 0, 5, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 DG-COINS; prototype_scope.showCoinsOption</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>prototype_scope.dart showCoinsOption; DEMO sheets</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Decision + UI hide if disabled</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not implement ledger if not Enabled</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Owner decision 2) If Disabled/OPEN: ensure Coins UI hidden for production flag 3) If Enabled: unlock P7-002+</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>prototype_scope.dart; profile/member coins entry points</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>08</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Decision recorded; UI policy applied</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>No accidental Coins launch</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>DEC id</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Either SKIP or continue</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Default: BLOCKED production wallet</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p7-002-wallet-apis-client-only-if-dg-coins-enabled">EXEC-P7-002 — Wallet APIs + client (ONLY if DG-COINS Enabled)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 7</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-14</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Implement wallet/top-up/spend/ledger per 07; client wiring.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 7 If Enabled</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P7-001 Enabled</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 7, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §18</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>DEMO wallet sheets in secondary_screens</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Full wallet slice</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not run if not Enabled</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) APIs 2) Idempotency 3) Client 4) Tests</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>secondary_screens.dart</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>wallet modules</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Catalog</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Tests + smoke</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Wallet works</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tests</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>P7 DONE or N/A</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>If not Enabled → mark task CANCELLED/N/A</td>
+</tr>
+</tbody></table>
+<h2 id="18-phase-8-execution-tasks">18. Phase 8 Execution Tasks</h2>
+<blockquote>
+<p>Admin / CMS Foundation — after Catalog model stable. Lifecycle TEMP≠CONFIRMED.</p>
+</blockquote>
+<h3 id="exec-p8-001-scaffold-ainovus-admin-reactnext-clientplanned">EXEC-P8-001 — Scaffold ainovus-admin (React/Next CLIENT/PLANNED)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 8</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-11</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>PARALLEL-SAFE</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Initialize admin app; no version lock as CONFIRMED.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 8</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P1-002 + P2-002</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 2, &#39;, ,, &#39;, E, X, E, C, -, P, 2, -, 0, 0, 2, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 Phase 8; 06 Admin</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>ainovus-admin empty</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Scaffold + README</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No financial CMS; no invented review workflow</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Init 2) README 3) Env placeholder for Admin API URL</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>ainovus-admin/**</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Flutter IA</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>App runs empty shell</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Admin boots</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>run output</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Ready for auth</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Stack TEMP labeled</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p8-002-admin-auth-appadmin-credential-separation">EXEC-P8-002 — Admin auth + App/Admin credential separation</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 8</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-11</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Simple admin login; separate credentials from app users.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Acceptance credential boundary</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P8-001 + P3-004 patterns</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 8, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §21; 08 Phase 8</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Admin auth</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No full RBAC product invention beyond简版</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Admin user TEMP 2) Login 3) Guard routes</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>admin auth modules</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>App Auth providers claim</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Login works</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Separated credentials evidenced</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>note</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Auth ready</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p8-003-dramaepisode-crud-temp-publish-state">EXEC-P8-003 — Drama/Episode CRUD + TEMP publish state</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 8</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-11</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Minimal CRUD; publish state from upstream or TEMP minimal (e.g. draft/published TEMP) — not CONFIRMED state machine.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Admin lifecycle rule</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P8-002 + P2-001 model</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 8, -, 0, 0, 2, &#39;, ,, &#39;, E, X, E, C, -, P, 2, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 Phase 8 Publish Lifecycle; 07 Admin boundary</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>CRUD UI + Admin APIs</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not invent Review/Approved/Archived as CONFIRMED</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Drama CRUD 2) Episode CRUD 3) TEMP status field documented 4) Optional Clip</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>admin pages + admin API routes</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Payment admin</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Create→publish→visible to catalog API</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Path I possible</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>CMS minimal DONE</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>State invention pressure → STOP Owner</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p8-004-verify-admin-publish-app-catalog-sees-drama">EXEC-P8-004 — Verify Admin publish → App Catalog sees drama</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 8</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-11</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Path I end-to-end.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 8 Acceptance</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P8-003 + P2-006</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 8, -, 0, 0, 3, &#39;, ,, &#39;, E, X, E, C, -, P, 2, -, 0, 0, 6, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 Path I</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>E2E verification</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Publish in admin 2) App remote home/detail shows</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Visible in app</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Path I pass</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>P8 exit</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h2 id="19-phase-9-execution-tasks">19. Phase 9 Execution Tasks</h2>
+<blockquote>
+<p>For You Remote Clip Feed — Feed depends Phase 2; Watch Full联调 depends Phase 4.</p>
+</blockquote>
+<h3 id="exec-p9-001-backend-get-for-youfeed-non-algorithmic-ok">EXEC-P9-001 — Backend GET /for-you/feed (non-algorithmic OK)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 9</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-04</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Clip feed API; curated/manual/popular TEMP supply; not recommendation algorithm.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 9; Feed after Catalog stable</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P2-002</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 2, -, 0, 0, 2, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §10; 08 Phase 9 Depends(Feed)</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>ForYouCatalog local</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Feed endpoint returning clips with drama refs</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not build Phase 12 algorithm</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Feed schema 2) Seed clips 3) Tests</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>for-you module</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>Player episode APIs misuse</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Contract tests</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Feed returns clips not episodes</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tests</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Feed API READY</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p9-002-foryourepository-wire-foryouscreen">EXEC-P9-002 — ForYouRepository + wire ForYouScreen</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 9</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-04</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Remote feed; preserve Clip→Clip; Watch Full→Detail.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>DEC-003; 08 Phase 9</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P9-001 + P1-007</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 9, -, 0, 0, 1, &#39;, ,, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 7, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>04 UF-06/07; 05; for_you_screen.dart</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>for_you_screen.dart; for_you_clip.dart; for_you_pool.dart</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Repo + wire; keep pool UX</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Never Clip→Episode Player</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Remote repo 2) Wire screen 3) Keep Watch Full→Detail 4) Update for_you_clip_test</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>for_you_screen.dart; for_you_clip.dart</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>for_you_repository*</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>player_screen episode pipeline</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Feed remote; nav invariant tests</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Clip feed semantics preserved</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tests + smoke</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Feed client DONE</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p9-003-watch-full-detail-player-integration-verify">EXEC-P9-003 — Watch Full → Detail → Player integration verify</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 9</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-06</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>After Phase 4 ready: verify Path F fully.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 9 Depends(联调)</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P9-002 + P4-006</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 9, -, 0, 0, 2, &#39;, ,, &#39;, E, X, E, C, -, P, 4, -, 0, 0, 6, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 Path F</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Path F verification</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not shortcut to Player</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Watch Full 2) Land Detail 3) Play episode</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>for_you_screen.dart; detail_screen.dart</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Path F pass</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Clip≠Episode evidenced</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>P9 DONE</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>If P4 not ready: Feed may be DONE but联调 BACKLOG</td>
+</tr>
+</tbody></table>
+<h2 id="20-phase-10-execution-tasks">20. Phase 10 Execution Tasks</h2>
+<blockquote>
+<p>Notification / Analytics / Observability — mostly P1/P2; non-blocking MVP except basic logs.</p>
+</blockquote>
+<h3 id="exec-p10-001-api-request-logging-requestid-already-enforced">EXEC-P10-001 — API request logging + requestId already enforced</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 10</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-13</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>PARALLEL-SAFE</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Ensure structured logs with requestId on API; minimal observability foundation.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 10 skeleton</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P1-003</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, -, 0, 0, 3, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 API-12; 08 Phase 10</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Logging middleware</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No full APM vendor lock</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Log requests 2) Correlate requestId</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>ainovus-api middleware</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Logs show requestId</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Basic observability</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>log sample</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>MVP-nonblock DONE</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p10-002-dg-push-devices-api-preparatory">EXEC-P10-002 — DG-PUSH / devices API preparatory</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 10</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-13</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>DECISION/BLOCKER</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>BLOCKED-BY-GATE</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BLOCKED</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>If DG-PUSH OPEN: define BLOCKED production push; optional POST /me/devices stub marked TEMP/non-prod.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 P1 Push</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P3</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 3, -, 0, 0, 6, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §20; DG-PUSH</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Stub or BLOCKED task only</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No provider SDK as CONFIRMED</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Check gate 2) Either BLOCKED report or TEMP stub undocumented as prod</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Gate status clear</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>No fake Push Complete</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>note</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Defer to Phase 12 container</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Default BLOCKED prod push</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p10-003-analytics-events-api-optional-stub">EXEC-P10-003 — Analytics events API optional stub</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 10</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-13</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>PARALLEL-SAFE</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>POST /events optional P2 — only stub if costless; else BACKLOG Future.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 P2 Analytics</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, 0, -, 0, 0, 1, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>07 §23</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not require for MVP Ready</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Decide skip vs stub 2) Record</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Documented skip or stub</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Not MVP blocking</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>note</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>OK</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h2 id="21-phase-11-execution-tasks">21. Phase 11 Execution Tasks</h2>
+<blockquote>
+<p>MVP Integration &amp; Hardening — Production default Remote; 08 §22 checklist evidence.</p>
+</blockquote>
+<h3 id="exec-p11-001-production-profile-useremote-default-true-strip-mock-access-authority">EXEC-P11-001 — Production profile: useRemote default true; strip Mock Access authority</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 11</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-01</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>IMPLEMENTATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Ensure release/integration config defaults Remote; Mock Access impossible in prod builds.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 11; Production rules</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P2–P9 applicable DONE</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 2, -, 0, 0, 6, &#39;, ,, &#39;, E, X, E, C, -, P, 4, -, 0, 0, 6, &#39;, ,, &#39;, E, X, E, C, -, P, 5, -, 0, 0, 5, &#39;, ,, &#39;, E, X, E, C, -, P, 9, -, 0, 0, 2, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 §17/§22</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>useRemote flag</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Build flavors/config</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not delete Mock code used for tests</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Prod defaults 2) Assert guards 3) Tests for guards</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>config modules</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>08</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Prod cannot use Mock Access</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Guards verified</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>tests</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Authority OK</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p11-002-execute-critical-paths-ai-applicable">EXEC-P11-002 — Execute Critical Paths A–I (applicable)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 11</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-01</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Run 08 Path A–I; skip/waive only with documented Exception (e.g. G if DG-PAY Exception).</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 §21 Paths; MVP Ready</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P11-001 + commerce state</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, 1, -, 0, 0, 1, &#39;, ,, &#39;, E, X, E, C, -, P, 6, -, 0, 0, 5, &#39;, ,, &#39;, E, X, E, C, -, P, 8, -, 0, 0, 4, &#39;, ,, &#39;, E, X, E, C, -, P, 9, -, 0, 0, 3, &#39;, ,, &#39;, E, X, E, C, -, P, 3, -, 0, 0, 6, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 Paths A–I</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Checklist evidence pack</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not redefine flows</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Run each path 2) Record pass/fail/waive 3) Attach logs</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Matrix complete</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>Applicable paths pass</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence pack</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Paths done</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Fail → repair tasks</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p11-003-mvp-ready-criteria-evidence-matrix">EXEC-P11-003 — MVP Ready Criteria evidence matrix</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 11</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-01</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Map each 08 §22 checkbox to evidence; mark PASS only with proof.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 §22 authoritative MVP Ready</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P11-002</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, 1, -, 0, 0, 2, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 §22</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Fill §32 matrix statuses</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>Do not invent new MVP definition</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Walk criteria 2) Link task evidence 3) Commerce/Coins/K8s rules enforced</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>08 text</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>All required PASS or Exception filed</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>MVP Ready claimable only if matrix OK</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>§32 filled</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Phase 11 exit</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Any FAIL → not Ready</td>
+</tr>
+</tbody></table>
+<h3 id="exec-p11-004-regression-five-tab-ia-for-youplayer-controls">EXEC-P11-004 — Regression: five-tab IA + For You≠Player + Controls</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 11</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-01</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>VERIFICATION</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Confirm DEC-003 IA and Player controls behavior not regressed.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>05 UI; DEC-003</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>P11-002</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, 1, -, 0, 0, 2, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>DEC-003; 05</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>shell.dart; player; for_you</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Manual/automated regression</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No Discover tab restore</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Tabs 2) Watch Full path 3) Controls visibility per 05</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>shell.dart</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>discover_screen unused</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Regression pass</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>IA preserved</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>evidence</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>Hardening OK</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h2 id="22-phase-12-execution-tasks">22. Phase 12 Execution Tasks</h2>
+<blockquote>
+<p>Post-MVP container only. Priority lists live in 08 §19 — do not duplicate backlog here. Create EXEC tasks only when Owner pulls an item post-MVP.</p>
+</blockquote>
+<h3 id="exec-p12-001-post-mvp-backlog-intake-no-auto-implement">EXEC-P12-001 — Post-MVP backlog intake (no auto-implement)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phase</strong></td>
+<td>Phase 12</td>
+</tr>
+<tr>
+<td><strong>Workstream</strong></td>
+<td>WS-14</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>DECISION/BLOCKER</td>
+</tr>
+<tr>
+<td><strong>Seriality</strong></td>
+<td>SERIAL</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>BACKLOG</td>
+</tr>
+<tr>
+<td><strong>Objective</strong></td>
+<td>When Owner selects a §19 P1/P2/Future item, spawn concrete EXEC tasks; until then keep container idle.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>08 Phase 12 container</td>
+</tr>
+<tr>
+<td><strong>Preconditions</strong></td>
+<td>MVP Ready</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>[, &#39;, E, X, E, C, -, P, 1, 1, -, 0, 0, 3, &#39;, ]</td>
+</tr>
+<tr>
+<td><strong>SoT</strong></td>
+<td>08 §18/§19</td>
+</tr>
+<tr>
+<td><strong>Repository Evidence</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Process only</td>
+</tr>
+<tr>
+<td><strong>Non-Scope</strong></td>
+<td>No K8s; no algorithm unless tasked</td>
+</tr>
+<tr>
+<td><strong>Implementation Steps</strong></td>
+<td>1) Wait Owner 2) Create child tasks 3) Execute under same rules</td>
+</tr>
+<tr>
+<td><strong>Existing files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>New files</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Untouched</strong></td>
+<td>08 frozen</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Idle until Owner</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>No speculative work</td>
+</tr>
+<tr>
+<td><strong>Evidence Required</strong></td>
+<td>note</td>
+</tr>
+<tr>
+<td><strong>Exit Criteria</strong></td>
+<td>N/A until post-MVP</td>
+</tr>
+<tr>
+<td><strong>Failure / Blocker</strong></td>
+<td>Do not auto-start K8s/Coins/Rec</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="23-dependency-dag">23. Dependency DAG</h2>
+<pre><code class="language-text">P0: 001→002→005; 003∥004
+P1: [P0]→001(GATE)→002→003; 004∥002; 004→005→006→007; 008(003+004)
+P2: 001→002→003→004→005→006
+P3: 002∥; 001(GATE)→003→004→005→006
+P4: (P2+P3)→001→002→003→004→006; 005∥
+P5: 001→002→003→004→005
+P6: 001(GATE)→002→003→004→005
+P7: 001(GATE)→002(only if Enabled)
+P8: (P1+P2)→001→002→003→004
+P9: (P2)→001→002; 003 needs P4-006
+P10: 001 early; 002 GATE; 003 optional
+P11: needs applicable P2–P9 →001→002→003→004
+P12: after MVP Ready only
+</code></pre>
+<p><strong>Critical serial spine (single executor):</strong><br>P0 → P1 → P2 → P3 → P4 → P5 → (P6 ∥ P8 ∥ P9-feed) → P9-联调 → P11</p>
+<hr>
+<h2 id="24-parallel-execution-rules">24. Parallel Execution Rules</h2>
+<table>
+<thead>
+<tr>
+<th>Parallel-safe</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Client HTTP (P1-004) ∥ API scaffold (P1-002)</td>
+<td>After P0</td>
+</tr>
+<tr>
+<td>Admin scaffold (P8-001) ∥ Commerce (P6*)</td>
+<td>After Catalog model</td>
+</tr>
+<tr>
+<td>For You Feed (P9-001/002) ∥ Progress (P5)</td>
+<td>After P2; 联调 waits P4</td>
+</tr>
+<tr>
+<td>Media POC note (P4-005) ∥ Access wire</td>
+<td></td>
+</tr>
+<tr>
+<td>Observability logs (P10-001) ∥ feature work</td>
+<td>After health</td>
+</tr>
+</tbody></table>
+<p>Do <strong>not</strong> assume multiple developers. Prefer serial spine when unsure.</p>
+<hr>
+<h2 id="25-flutter-execution-map">25. Flutter Execution Map</h2>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Evidence / Target</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Architecture</td>
+<td>Screen-centric + PrototypeScope → add repositories/session without full rewrite</td>
+</tr>
+<tr>
+<td>State</td>
+<td>Keep PrototypeScope; add SessionController PATH TO CONFIRM</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>New ApiClient (P1-004)</td>
+</tr>
+<tr>
+<td>Flag</td>
+<td>useRemote (P1-007); prod true (P11-001)</td>
+</tr>
+<tr>
+<td>Home/Search/Detail</td>
+<td>Wire CatalogRepository (P2)</td>
+</tr>
+<tr>
+<td>Player</td>
+<td>Access+Session (P4); progress (P5)</td>
+</tr>
+<tr>
+<td>For You</td>
+<td>Separate pipeline (P9); Watch Full→Detail</td>
+</tr>
+<tr>
+<td>Auth</td>
+<td>LoginScreen wire (P3)</td>
+</tr>
+<tr>
+<td>My List / Member / Paywall</td>
+<td>P5 / P6</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>Extend existing 3 test files + new repo tests</td>
+</tr>
+<tr>
+<td>Orphan DiscoverScreen</td>
+<td>Do not re-enable as tab</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="26-backend-execution-map">26. Backend Execution Map</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Task</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Init</td>
+<td>P1-001…003</td>
+<td>Framework TEMP/TBD</td>
+</tr>
+<tr>
+<td>Envelope/prefix</td>
+<td>P1-003</td>
+<td><code>/api/v1</code></td>
+</tr>
+<tr>
+<td>Catalog</td>
+<td>P2-001…002</td>
+<td></td>
+</tr>
+<tr>
+<td>Auth</td>
+<td>P3-004</td>
+<td>Gate</td>
+</tr>
+<tr>
+<td>Access/Playback</td>
+<td>P4-001…002</td>
+<td></td>
+</tr>
+<tr>
+<td>Progress/Lists</td>
+<td>P5-001…002</td>
+<td></td>
+</tr>
+<tr>
+<td>Membership/Commerce</td>
+<td>P6-002…003</td>
+<td>Gate</td>
+</tr>
+<tr>
+<td>For You feed</td>
+<td>P9-001</td>
+<td></td>
+</tr>
+<tr>
+<td>Admin APIs</td>
+<td>P8-003</td>
+<td></td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>P10-001</td>
+<td></td>
+</tr>
+<tr>
+<td>Coins</td>
+<td>P7-002</td>
+<td>Only if Enabled</td>
+</tr>
+</tbody></table>
+<p><strong>Do not choose</strong> cloud/CDN/PSP/IdP as CONFIRMED in code comments claiming SoT freeze.</p>
+<hr>
+<h2 id="27-admin-execution-map">27. Admin Execution Map</h2>
+<p>P8-001 scaffold → P8-002 auth separation → P8-003 Drama/Episode TEMP publish → P8-004 Path I.<br>No invented CONFIRMED lifecycle; no advanced CMS/finance.</p>
+<hr>
+<h2 id="28-media-playback-execution-map">28. Media / Playback Execution Map</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Plan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Detail→Player</td>
+<td>Keep</td>
+</tr>
+<tr>
+<td>Episode swipe / AutoNext</td>
+<td>Keep; re-fetch Access (P4-004)</td>
+</tr>
+<tr>
+<td>Locked→Paywall</td>
+<td>Keep entry; commerce authority P6</td>
+</tr>
+<tr>
+<td>Session URL</td>
+<td>P4-002; network <code>video_player</code></td>
+</tr>
+<tr>
+<td>CDN/HLS</td>
+<td>DG-MEDIA; TEMP URL OK</td>
+</tr>
+<tr>
+<td>For You</td>
+<td>Independent; not Episode Player</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="29-commerce-execution-map">29. Commerce Execution Map</h2>
+<pre><code class="language-text">DG-PAY PASSED:
+  Intent → Sandbox Payment → Confirm/Webhook → Grant → Access Refresh → Play
+  + idempotency → may mark Commerce MVP capability
+
+DG-PAY NOT PASSED:
+  Intent Mock + Manual Grant = FALLBACK only
+  ≠ Commerce Completed
+  MVP Ready with Commerce excluded requires Owner MVP Scope Exception in decisions.md
+</code></pre>
+<hr>
+<h2 id="30-testing-amp-verification-plan">30. Testing &amp; Verification Plan</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Focus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unit</td>
+<td>Repo mappers; access mapping; idempotency; session</td>
+</tr>
+<tr>
+<td>Widget</td>
+<td>Home/Search/Detail/ForYou/Player smoke</td>
+</tr>
+<tr>
+<td>API Contract</td>
+<td>07 envelope/errors/<code>/api/v1</code></td>
+</tr>
+<tr>
+<td>Integration</td>
+<td>Catalog→Detail→Access→Play</td>
+</tr>
+<tr>
+<td>E2E</td>
+<td>Paths A–I</td>
+</tr>
+<tr>
+<td>Commerce</td>
+<td>Sandbox only when PASSED</td>
+</tr>
+<tr>
+<td>Regression</td>
+<td>Five tabs; For You≠Player</td>
+</tr>
+<tr>
+<td>Authority</td>
+<td>Remote default; no Prod Mock Access</td>
+</tr>
+</tbody></table>
+<p>Existing tests to extend: <code>test/episode_access_test.dart</code>, <code>test/for_you_clip_test.dart</code>, <code>test/widget_test.dart</code>.</p>
+<hr>
+<h2 id="31-mvp-critical-path-mapping">31. MVP Critical Path Mapping</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Flow</th>
+<th>Primary Tasks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>Splash→Home→Detail</td>
+<td>P2-004…006</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Search→Detail</td>
+<td>P2-005…006</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Detail→Player→swipe</td>
+<td>P4-004…006</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Continue Watching</td>
+<td>P5-003…005</td>
+</tr>
+<tr>
+<td>E</td>
+<td>My List</td>
+<td>P5-004…005</td>
+</tr>
+<tr>
+<td>F</td>
+<td>For You→Watch Full→Detail→Player</td>
+<td>P9-002…003</td>
+</tr>
+<tr>
+<td>G</td>
+<td>Locked→Paywall→Sandbox→Access→Play</td>
+<td>P6-003…005 (<strong>PASSED only</strong>)</td>
+</tr>
+<tr>
+<td>H</td>
+<td>Login→Me→Logout</td>
+<td>P3-005…006</td>
+</tr>
+<tr>
+<td>I</td>
+<td>Admin publish→App</td>
+<td>P8-003…004</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="32-mvp-ready-mapping">32. MVP Ready Mapping</h2>
+<p>Authoritative criteria: <strong>08 §22</strong> (do not redefine).</p>
+<table>
+<thead>
+<tr>
+<th>Criterion (08 §22 summary)</th>
+<th>Tasks</th>
+<th>Verification</th>
+<th>Evidence</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Backend not NOT STARTED /api/v1</td>
+<td>P1–P2</td>
+<td>health+catalog</td>
+<td>curls</td>
+<td>NOT STARTED</td>
+</tr>
+<tr>
+<td>Catalog default Remote</td>
+<td>P2-006, P11-001</td>
+<td>useRemote prod</td>
+<td>config+smoke</td>
+<td>NOT STARTED</td>
+</tr>
+<tr>
+<td>Auth available</td>
+<td>P3-*</td>
+<td>Path H</td>
+<td>logs</td>
+<td>BLOCKED (DG-AUTH)</td>
+</tr>
+<tr>
+<td>Access server; no Mock Access prod</td>
+<td>P4-*, P11-001</td>
+<td>Path C</td>
+<td>tests</td>
+<td>NOT STARTED</td>
+</tr>
+<tr>
+<td>Remote Playback Session</td>
+<td>P4-002…004</td>
+<td>play URL</td>
+<td>evidence</td>
+<td>NOT STARTED</td>
+</tr>
+<tr>
+<td>Progress + My List sync</td>
+<td>P5-*</td>
+<td>D/E</td>
+<td>evidence</td>
+<td>NOT STARTED</td>
+</tr>
+<tr>
+<td>Commerce sandbox OR Exception</td>
+<td>P6-*</td>
+<td>G or Exception</td>
+<td>DEC</td>
+<td>BLOCKED (DG-PAY)</td>
+</tr>
+<tr>
+<td>Admin publish one drama</td>
+<td>P8-*</td>
+<td>Path I</td>
+<td>evidence</td>
+<td>NOT STARTED</td>
+</tr>
+<tr>
+<td>For You API + Watch Full→Detail</td>
+<td>P9-*</td>
+<td>Path F</td>
+<td>evidence</td>
+<td>NOT STARTED</td>
+</tr>
+<tr>
+<td>Five Tab + Controls</td>
+<td>P11-004</td>
+<td>regression</td>
+<td>evidence</td>
+<td>NOT STARTED</td>
+</tr>
+<tr>
+<td>Paths A–I applicable</td>
+<td>P11-002</td>
+<td>matrix</td>
+<td>pack</td>
+<td>NOT STARTED</td>
+</tr>
+<tr>
+<td>K8s not required</td>
+<td>—</td>
+<td>DEC-004</td>
+<td>—</td>
+<td>PASS (policy)</td>
+</tr>
+<tr>
+<td>Coins not launched without DG-COINS</td>
+<td>P7-001</td>
+<td>UI hidden</td>
+<td>evidence</td>
+<td>PASS pending enforce</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="33-execution-ledger">33. Execution Ledger</h2>
+<table>
+<thead>
+<tr>
+<th>Task ID</th>
+<th>Phase</th>
+<th>Status</th>
+<th>Dependencies</th>
+<th>Evidence</th>
+<th>Blocker</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EXEC-P0-001</td>
+<td>0</td>
+<td>READY</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P0-002</td>
+<td>0</td>
+<td>READY</td>
+<td>P0-001</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P0-003</td>
+<td>0</td>
+<td>READY</td>
+<td>P0-001</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P0-004</td>
+<td>0</td>
+<td>READY</td>
+<td>P0-001</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P0-005</td>
+<td>0</td>
+<td>BACKLOG</td>
+<td>P0-002</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P1-001</td>
+<td>1</td>
+<td>BLOCKED</td>
+<td>P0-005</td>
+<td>—</td>
+<td>DG-DB/framework Owner</td>
+</tr>
+<tr>
+<td>EXEC-P1-002…008</td>
+<td>1</td>
+<td>BACKLOG</td>
+<td>…</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P2-001…006</td>
+<td>2</td>
+<td>BACKLOG</td>
+<td>P1</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P3-001</td>
+<td>3</td>
+<td>BLOCKED</td>
+<td>P1</td>
+<td>—</td>
+<td>DG-AUTH/GUEST</td>
+</tr>
+<tr>
+<td>EXEC-P3-002</td>
+<td>3</td>
+<td>READY</td>
+<td>P0-002</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P3-003…006</td>
+<td>3</td>
+<td>BACKLOG</td>
+<td>P3-001</td>
+<td>—</td>
+<td>GATE</td>
+</tr>
+<tr>
+<td>EXEC-P4-001…006</td>
+<td>4</td>
+<td>BACKLOG</td>
+<td>P2+P3</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P5-001…005</td>
+<td>5</td>
+<td>BACKLOG</td>
+<td>P3+P4</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P6-001</td>
+<td>6</td>
+<td>BLOCKED</td>
+<td>P3</td>
+<td>—</td>
+<td>DG-PAY</td>
+</tr>
+<tr>
+<td>EXEC-P6-002…005</td>
+<td>6</td>
+<td>BACKLOG</td>
+<td>P6-001</td>
+<td>—</td>
+<td>GATE</td>
+</tr>
+<tr>
+<td>EXEC-P7-001</td>
+<td>7</td>
+<td>BLOCKED</td>
+<td>P6</td>
+<td>—</td>
+<td>DG-COINS</td>
+</tr>
+<tr>
+<td>EXEC-P7-002</td>
+<td>7</td>
+<td>BACKLOG</td>
+<td>Enabled only</td>
+<td>—</td>
+<td>DEPENDENT</td>
+</tr>
+<tr>
+<td>EXEC-P8-001…004</td>
+<td>8</td>
+<td>BACKLOG</td>
+<td>P1+P2</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P9-001…003</td>
+<td>9</td>
+<td>BACKLOG</td>
+<td>P2; 003 needs P4</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P10-001</td>
+<td>10</td>
+<td>BACKLOG</td>
+<td>P1-003</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P10-002</td>
+<td>10</td>
+<td>BLOCKED</td>
+<td>P3</td>
+<td>—</td>
+<td>DG-PUSH</td>
+</tr>
+<tr>
+<td>EXEC-P10-003</td>
+<td>10</td>
+<td>BACKLOG</td>
+<td>P10-001</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P11-001…004</td>
+<td>11</td>
+<td>BACKLOG</td>
+<td>applicable slices</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EXEC-P12-001</td>
+<td>12</td>
+<td>BACKLOG</td>
+<td>MVP Ready</td>
+<td>—</td>
+<td>Owner intake</td>
+</tr>
+</tbody></table>
+<p><strong>Update rule:</strong> On every task DONE, update this table row + evidence column. Do not mark DONE without verification.</p>
+<hr>
+<h2 id="34-blockers-owner-decisions">34. Blockers / Owner Decisions</h2>
+<table>
+<thead>
+<tr>
+<th>Blocker ID</th>
+<th>Gate / Topic</th>
+<th>Blocks Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BLK-001</td>
+<td>DG-AUTH login method</td>
+<td>P3-001+ production auth</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>BLK-002</td>
+<td>DG-GUEST policy</td>
+<td>Anonymous catalog scope</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>BLK-003</td>
+<td>DG-PAY provider / sandbox</td>
+<td>Path G Commerce Completed</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>BLK-004</td>
+<td>DG-COINS enablement</td>
+<td>P7-002</td>
+<td>OPEN / DEPENDENT</td>
+</tr>
+<tr>
+<td>BLK-005</td>
+<td>DG-MEDIA CDN/protocol</td>
+<td>Deep streaming</td>
+<td>OPEN (URL TEMP OK)</td>
+</tr>
+<tr>
+<td>BLK-006</td>
+<td>DG-PUSH provider</td>
+<td>Production push</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>BLK-007</td>
+<td>DG-DB / Backend framework</td>
+<td>P1-001 scaffold CONFIRMED stack</td>
+<td>OPEN (TEMP allowed)</td>
+</tr>
+<tr>
+<td>BLK-008</td>
+<td>DG-VERSION conflicts</td>
+<td>Spec vs 建设方案</td>
+<td>OPEN per 08</td>
+</tr>
+</tbody></table>
+<p><strong>MVP Scope Exception (Commerce):</strong> Only Owner may file in <code>context/decisions.md</code> if declaring MVP Ready without Commerce Completed.</p>
+<hr>
+<h2 id="35-change-control">35. Change Control</h2>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Cursor may?</th>
+<th>Record</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Implementation Decision</td>
+<td>Yes</td>
+<td>Ledger notes</td>
+</tr>
+<tr>
+<td>Change Request (BR/API/Arch/08)</td>
+<td><strong>No</strong> implement</td>
+<td>STOP Owner</td>
+</tr>
+<tr>
+<td>Owner Decision</td>
+<td>Wait</td>
+<td>decisions.md</td>
+</tr>
+<tr>
+<td>SoT Change</td>
+<td>Owner process only</td>
+<td>Especially <strong>08 frozen</strong></td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="36-resume-recovery-protocol">36. Resume / Recovery Protocol</h2>
+<ol>
+<li>Read §33 Ledger + handover.  </li>
+<li>If IN_PROGRESS/IMPLEMENTED partial: inspect git/files/tests → repair → verify → DONE or BLOCKED.  </li>
+<li>Never blind-continue.  </li>
+<li>If repo diverged from audit: re-evidence paths; update task Expected Files with PATH TO CONFIRM.  </li>
+<li>If SoT conflict appears: STOP; do not edit 08.  </li>
+<li>Recalculate READY; continue.</li>
+</ol>
+<hr>
+<h2 id="37-consistency-audit">37. Consistency Audit</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>08 unchanged by this task</td>
+<td><strong>PASS</strong> (09 create-only)</td>
+</tr>
+<tr>
+<td>Phase numbers = 08 (0–12)</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>P0/P1/P2 ≠ Phase</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Tasks trace to 08/SoT</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Paths evidence-based</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Mock/Remote rules</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Access server authoritative</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>For You ≠ Player; Watch Full→Detail</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Commerce / DG-PAY semantics</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Coins DG-dependent</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>K8s Deferred</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Providers TBD</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>No fake DONE</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>MVP from 08 §22</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Resume capable</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Autonomous ordinary fixes</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Stop conditions defined</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Verification per significant task</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>No human prompt-per-task required</td>
+<td><strong>PASS</strong></td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="38-change-history">38. Change History</h2>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2026-08-29</td>
+<td><strong>v1.0 ACTIVE</strong> — Initial Development Execution Plan from repository evidence + frozen 08 operationalization</td>
+</tr>
+</tbody></table>
+<hr>
+<h1 id="end-of-development-execution-plan">End of Development Execution Plan</h1>
+<p><strong>Next Cursor action:</strong> Execute <code>EXEC-P0-001</code> (READY). Do not modify <code>docs/08-development-plan.md</code>.</p>
+
+    </article>
+  </main>
+</div>
+<script>
+  document.querySelectorAll('.toc-item').forEach(a => {
+    a.addEventListener('click', () => {
+      document.querySelector('.sidebar').classList.remove('open');
+    });
+  });
+</script>
+</body>
+</html>
