@@ -1,7 +1,7 @@
 # AINOVUS — Development Execution Plan
 
 > Document: `docs/09-development-execution-plan.md`  
-> Status: **ACTIVE Execution Plan v1.0**  
+> Status: **ACTIVE Execution Plan v1.0**（Readiness Patch applied）  
 > Last Updated: **2026-08-29**  
 > Upstream: `docs/00`–`08`（**08 FROZEN**）· `context/decisions.md` · Repository Evidence  
 > Downstream: Cursor continuous implementation · Verification · MVP Ready evidence  
@@ -183,6 +183,44 @@ REQUIRED OWNER DECISION:
 
 Naming, helpers, test layout, HTTP client internals, adapting to existing code, package API changes, fixing own test failures, minimal refactors required by current task.
 
+
+### TEMP Engineering Decision（自动执行规则）
+
+**【只有真正 BLOCKING 的 Product / Architecture / Provider Decision Gate 才要求 Cursor 停止并等待 Owner。】**
+
+真正 Decision Gates（必须保留；OPEN 时按任务依赖 BLOCK；不得自行标 PASSED）：
+
+- DG-AUTH / DG-GUEST / DG-PAY / DG-COINS / DG-MEDIA / DG-PUSH / DG-DB / DG-VERSION
+
+若某 Task 同时满足：
+
+1. 08 未冻结该具体实现  
+2. 选择不违反 00–08  
+3. 不属于上述 Decision Gate  
+4. 不改变业务规则 / API Contract / Security boundary  
+5. 不改变 Payment / Auth / Access / Coins 等已定义业务权威关系  
+6. 可采用可替换的工程实现  
+
+则 Cursor **可以且应当**：
+
+- 自主选择合理的 **TEMP** engineering implementation  
+- 实现 → 验证  
+- 在 Execution Ledger / Task Evidence 记录：`Decision Status = TEMP`  
+- 继续执行后续 READY Task  
+
+**不得**仅因「具体包名 / HTTP client / 测试工具 / 文件组织 / 内部 helper / 开发环境临时配置尚未在 08 冻结」而将任务标为 BLOCKED。
+
+**TEMP ≠ CONFIRMED ≠ Production Provider Decision ≠ 修改 SoT。**  
+TEMP 仅表示：为继续执行当前非阻塞工程任务，采用可替换的临时工程实现。
+
+仍必须 STOP 的情况：
+
+- 任务真实依赖尚未 PASSED 的 DG-*（生产 Auth / Guest 权限 / 支付 Provider / Coins / CDN·流媒体 Provider / Push Provider / 生产 DB 方案等）  
+- DG-VERSION / SoT conflict  
+- 00–08 业务或架构冲突；安全边界或 API Contract 无法可靠确定  
+- 需要 Owner 做产品或商业决策  
+
+
 ### Decision authority (project hierarchy)
 
 1. Explicit current EXEC task  
@@ -226,7 +264,7 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | Verify docs/00–08 and decisions.md readable; record versions/status headers. |
 | **Why** | 08 Phase 0 readiness |
 | **Preconditions** | Repo present |
-| **Dependencies** | [, ] |
+| **Dependencies** | — |
 | **SoT** | docs/00–08; context/decisions.md; AGENTS.md |
 | **Repository Evidence** | `docs/`, `context/decisions.md` |
 | **Scope** | Read-only confirmation checklist in ledger notes |
@@ -253,7 +291,7 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | Run or document how to run ainovus-app; confirm five tabs reachable. |
 | **Why** | Preserve prototype (DP-04) |
 | **Preconditions** | Flutter SDK available |
-| **Dependencies** | [, ', E, X, E, C, -, P, 0, -, 0, 0, 1, ', ] |
+| **Dependencies** | EXEC-P0-001 |
 | **SoT** | 08 §5; README |
 | **Repository Evidence** | ainovus-app/pubspec.yaml; lib/screens/shell.dart |
 | **Scope** | Document run command + smoke observation |
@@ -280,7 +318,7 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | Reconfirm ainovus-api and ainovus-admin NOT STARTED. |
 | **Why** | Evidence-first; avoid false DONE |
 | **Preconditions** | — |
-| **Dependencies** | [, ', E, X, E, C, -, P, 0, -, 0, 0, 1, ', ] |
+| **Dependencies** | EXEC-P0-001 |
 | **SoT** | 08 §0; 07 §0 |
 | **Repository Evidence** | ainovus-api/; ainovus-admin/ |
 | **Scope** | List directory contents in evidence |
@@ -307,7 +345,7 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | Create execution-facing Gate register copy in 09 ledger (status OPEN unless Owner updated decisions). |
 | **Why** | 08 DG-* must gate dependent work |
 | **Preconditions** | EXEC-P0-001 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 0, -, 0, 0, 1, ', ] |
+| **Dependencies** | EXEC-P0-001 |
 | **SoT** | 08 §23; decisions.md |
 | **Repository Evidence** | 08 Decision Gate Register |
 | **Scope** | Fill §34 initial OPEN gates |
@@ -333,8 +371,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Document local env conventions: Flutter path, future API base URL placeholder, feature flag naming `useRemote`. |
 | **Why** | Phase 1 needs conventions without locking providers |
-| **Preconditions** | P0-002 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 0, -, 0, 0, 2, ', ] |
+| **Preconditions** | EXEC-P0-002 |
+| **Dependencies** | EXEC-P0-002 |
 | **SoT** | 08 Phase 1; 07 path prefix |
 | **Repository Evidence** | No .env.example today |
 | **Scope** | Add `docs` note inside 09 §4 or `ainovus-app` README section only if needed; prefer 09 appendix note |
@@ -365,7 +403,7 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | Obtain Owner decision OR proceed with TEMP scaffold marked TEMP (framework still TBD). |
 | **Why** | Cannot silently pick framework (08 Non-Goals) |
 | **Preconditions** | Phase 0 DONE |
-| **Dependencies** | [, ', E, X, E, C, -, P, 0, -, 0, 0, 5, ', ] |
+| **Dependencies** | EXEC-P0-005 |
 | **SoT** | 08 Phase 1; DG-DB; 06 |
 | **Repository Evidence** | ainovus-api empty |
 | **Scope** | Decision record in decisions.md or BLOCKED |
@@ -391,8 +429,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Initialize API project under ainovus-api with health route capability planned. |
 | **Why** | 08 Phase 1 Backend |
-| **Preconditions** | P1-001 resolved TEMP/PASSED |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, -, 0, 0, 1, ', ] |
+| **Preconditions** | EXEC-P1-001 resolved TEMP/PASSED |
+| **Dependencies** | EXEC-P1-001 |
 | **SoT** | 07 §4–5; 08 §6 |
 | **Repository Evidence** | ainovus-api/ |
 | **Scope** | Create project skeleton + README |
@@ -418,8 +456,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Health endpoint; all API under `/api/v1`; unified success/error envelope + requestId per 07. |
 | **Why** | 08 Phase 1 Acceptance; 07 conventions |
-| **Preconditions** | P1-002 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, -, 0, 0, 2, ', ] |
+| **Preconditions** | EXEC-P1-002 |
+| **Dependencies** | EXEC-P1-002 |
 | **SoT** | 07 §4–5; path-prefix rule in 08 |
 | **Repository Evidence** | 07 envelope sections |
 | **Scope** | Implement middleware/helpers |
@@ -446,7 +484,7 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | Add HTTP client dependency; create thin ApiClient with base URL + requestId header hook. |
 | **Why** | Repository foundation |
 | **Preconditions** | P0 done |
-| **Dependencies** | [, ', E, X, E, C, -, P, 0, -, 0, 0, 5, ', ] |
+| **Dependencies** | EXEC-P0-005 |
 | **SoT** | 07; 08 Phase 1 Client |
 | **Repository Evidence** | pubspec.yaml lacks http/dio |
 | **Scope** | Add dep + ApiClient |
@@ -472,8 +510,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Introduce repository interfaces for home/dramas/search without wiring all screens yet. |
 | **Why** | Migration path Interface first |
-| **Preconditions** | P1-004 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, -, 0, 0, 4, ', ] |
+| **Preconditions** | EXEC-P1-004 |
+| **Dependencies** | EXEC-P1-004 |
 | **SoT** | 08 DP-05; 07 Catalog |
 | **Repository Evidence** | MockData in lib/data/mock_data.dart |
 | **Scope** | Interfaces + DTO mappers stubs |
@@ -499,8 +537,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Wrap existing MockData behind CatalogRepository. |
 | **Why** | Keep prototype working during migration |
-| **Preconditions** | P1-005 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, -, 0, 0, 5, ', ] |
+| **Preconditions** | EXEC-P1-005 |
+| **Dependencies** | EXEC-P1-005 |
 | **SoT** | 08 DP-04/05 |
 | **Repository Evidence** | mock_data.dart |
 | **Scope** | Mock repo impl |
@@ -526,8 +564,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Introduce `useRemote` (debug default false; document production default true). |
 | **Why** | 08 Mock/Remote rule |
-| **Preconditions** | P1-006 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, -, 0, 0, 6, ', ] |
+| **Preconditions** | EXEC-P1-006 |
+| **Dependencies** | EXEC-P1-006 |
 | **SoT** | 08 Phase 1; Production Remote rule |
 | **Repository Evidence** | prototype_scope.dart |
 | **Scope** | Flag + repository selector |
@@ -553,8 +591,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | If API up: call health from debug screen or test; else document deferred to P2. |
 | **Why** | Prove pipe |
-| **Preconditions** | P1-003 + P1-004 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, -, 0, 0, 3, ', ,, ', E, X, E, C, -, P, 1, -, 0, 0, 4, ', ] |
+| **Preconditions** | EXEC-P1-003 + EXEC-P1-004 |
+| **Dependencies** | EXEC-P1-003, EXEC-P1-004 |
 | **SoT** | 08 Phase 1 |
 | **Repository Evidence** | — |
 | **Scope** | Integration smoke |
@@ -584,8 +622,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Provide seed dramas/episodes/categories sufficient for Home/Search/Detail (SQL/seed/TEMP admin-less). |
 | **Why** | 08 Phase 2 Backend |
-| **Preconditions** | P1-003 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, -, 0, 0, 3, ', ] |
+| **Preconditions** | EXEC-P1-003 |
+| **Dependencies** | EXEC-P1-003 |
 | **SoT** | 07 §8–11,§19; 08 §7 |
 | **Repository Evidence** | Empty API |
 | **Scope** | Seed mechanism TEMP |
@@ -611,8 +649,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Implement GET /home, /dramas, /dramas/{id}, /dramas/{id}/episodes, /search, /categories under /api/v1. |
 | **Why** | 08 Phase 2; 07 Catalog |
-| **Preconditions** | P2-001 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 2, -, 0, 0, 1, ', ] |
+| **Preconditions** | EXEC-P2-001 |
+| **Dependencies** | EXEC-P2-001 |
 | **SoT** | 07 Catalog/Search/Home |
 | **Repository Evidence** | 07 endpoint catalog |
 | **Scope** | Handlers + tests |
@@ -638,8 +676,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Implement remote repo calling Catalog APIs. |
 | **Why** | Client remote path |
-| **Preconditions** | P1-007 + P2-002 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, -, 0, 0, 7, ', ,, ', E, X, E, C, -, P, 2, -, 0, 0, 2, ', ] |
+| **Preconditions** | EXEC-P1-007 + EXEC-P2-002 |
+| **Dependencies** | EXEC-P1-007, EXEC-P2-002 |
 | **SoT** | 08 Phase 2 Client |
 | **Repository Evidence** | ApiClient; interfaces |
 | **Scope** | Remote impl + error mapping |
@@ -665,8 +703,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Home uses repository; preserve UI. |
 | **Why** | Incremental migration |
-| **Preconditions** | P2-003 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 2, -, 0, 0, 3, ', ] |
+| **Preconditions** | EXEC-P2-003 |
+| **Dependencies** | EXEC-P2-003 |
 | **SoT** | 05 UI; 04 UF-02; 08 |
 | **Repository Evidence** | lib/screens/home_screen.dart |
 | **Scope** | Replace MockData direct reads |
@@ -692,8 +730,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Search and Detail via repository. |
 | **Why** | Critical paths A/B |
-| **Preconditions** | P2-004 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 2, -, 0, 0, 4, ', ] |
+| **Preconditions** | EXEC-P2-004 |
+| **Dependencies** | EXEC-P2-004 |
 | **SoT** | UF-03–05; 07 |
 | **Repository Evidence** | search_screen.dart; detail_screen.dart |
 | **Scope** | Wire repos; episode list from API when remote |
@@ -719,8 +757,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | With useRemote=true against local API: Splash→Home→Search→Detail; five tabs OK. |
 | **Why** | 08 Phase 2 Acceptance |
-| **Preconditions** | P2-005 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 2, -, 0, 0, 5, ', ] |
+| **Preconditions** | EXEC-P2-005 |
+| **Dependencies** | EXEC-P2-005 |
 | **SoT** | 08 §7 Acceptance; Path A/B |
 | **Repository Evidence** | — |
 | **Scope** | Run verification; record |
@@ -751,7 +789,7 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | Resolve login method and guest policy OR authorize TEMP provider documented. |
 | **Why** | 08 Phase 3 GATE |
 | **Preconditions** | P1 foundation |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, -, 0, 0, 7, ', ] |
+| **Dependencies** | EXEC-P1-007 |
 | **SoT** | 08 DG-AUTH/GUEST; 07 §6; BR-AUTH |
 | **Repository Evidence** | login_screen.dart DEMO only |
 | **Scope** | Update decisions.md |
@@ -778,7 +816,7 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | Document current LoginScreen behavior and required session fields. |
 | **Why** | Prep without waiting forever |
 | **Preconditions** | — |
-| **Dependencies** | [, ', E, X, E, C, -, P, 0, -, 0, 0, 2, ', ] |
+| **Dependencies** | EXEC-P0-002 |
 | **SoT** | 04 UF-22/28; 05 |
 | **Repository Evidence** | lib/screens/login_screen.dart |
 | **Scope** | Read-only audit note in ledger |
@@ -804,8 +842,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Define AuthRepository; choose secure storage package (engineering). |
 | **Why** | Session foundation |
-| **Preconditions** | P3-001 path clear |
-| **Dependencies** | [, ', E, X, E, C, -, P, 3, -, 0, 0, 1, ', ,, ', E, X, E, C, -, P, 3, -, 0, 0, 2, ', ] |
+| **Preconditions** | EXEC-P3-001 path clear |
+| **Dependencies** | EXEC-P3-001, EXEC-P3-002 |
 | **SoT** | 07 Auth; 08 Phase 3 |
 | **Repository Evidence** | No session today |
 | **Scope** | Interfaces + storage wrapper |
@@ -818,7 +856,7 @@ Conflict → STOP; do not silent-pick.
 | **Acceptance** | Interfaces + storage work |
 | **Evidence Required** | tests |
 | **Exit Criteria** | Ready for API |
-| **Failure / Blocker** | If P3-001 BLOCKED → this stays BACKLOG |
+| **Failure / Blocker** | If EXEC-P3-001 BLOCKED → this stays BACKLOG |
 
 ### EXEC-P3-004 — Backend Auth endpoints (TEMP or real)
 
@@ -831,8 +869,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Implement POST /auth/login|/logout|/refresh and GET /me per 07 under TEMP provider if needed. |
 | **Why** | Server session |
-| **Preconditions** | P1-003 + P3-001 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, -, 0, 0, 3, ', ,, ', E, X, E, C, -, P, 3, -, 0, 0, 1, ', ] |
+| **Preconditions** | EXEC-P1-003 + EXEC-P3-001 |
+| **Dependencies** | EXEC-P1-003, EXEC-P3-001 |
 | **SoT** | 07 §6–7 |
 | **Repository Evidence** | — |
 | **Scope** | Auth routes + password/TEMP issuer |
@@ -858,8 +896,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Replace DEMO pop-only login with AuthRepository; Profile logout; restore on launch. |
 | **Why** | Path H |
-| **Preconditions** | P3-003 + P3-004 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 3, -, 0, 0, 3, ', ,, ', E, X, E, C, -, P, 3, -, 0, 0, 4, ', ] |
+| **Preconditions** | EXEC-P3-003 + EXEC-P3-004 |
+| **Dependencies** | EXEC-P3-003, EXEC-P3-004 |
 | **SoT** | UF-22/28; 08 |
 | **Repository Evidence** | login_screen.dart; profile_screen.dart |
 | **Scope** | Wire UI; keep layout |
@@ -885,8 +923,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Unit/integration tests; ApiClient sends Authorization when session present. |
 | **Why** | Hardening |
-| **Preconditions** | P3-005 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 3, -, 0, 0, 5, ', ] |
+| **Preconditions** | EXEC-P3-005 |
+| **Dependencies** | EXEC-P3-005 |
 | **SoT** | 07; 08 testing |
 | **Repository Evidence** | ApiClient |
 | **Scope** | Interceptor + tests |
@@ -916,8 +954,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Implement access endpoint per 07 returning server AccessDecision. |
 | **Why** | ARCH-001; 08 Phase 4 |
-| **Preconditions** | P2-002 + P3-004 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 2, -, 0, 0, 2, ', ,, ', E, X, E, C, -, P, 3, -, 0, 0, 4, ', ] |
+| **Preconditions** | EXEC-P2-002 + EXEC-P3-004 |
+| **Dependencies** | EXEC-P2-002, EXEC-P3-004 |
 | **SoT** | 07 §12; ARCH-001 |
 | **Repository Evidence** | EpisodeAccessResolver client mock |
 | **Scope** | Server rules engine minimal TEMP |
@@ -943,8 +981,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Return stream URL / session for entitled playback (local/static URL OK; CDN TBD). |
 | **Why** | 08 Playback; DG-MEDIA soft |
-| **Preconditions** | P4-001 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 4, -, 0, 0, 1, ', ] |
+| **Preconditions** | EXEC-P4-001 |
+| **Dependencies** | EXEC-P4-001 |
 | **SoT** | 07 Playback; DG-MEDIA |
 | **Repository Evidence** | Local mp4 assets in app |
 | **Scope** | Session endpoint |
@@ -970,8 +1008,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Remote access repo; EpisodeAccessResolver only behind non-prod flag; never Production authority. |
 | **Why** | 08 Mock Access ban |
-| **Preconditions** | P4-001 + P1-007 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 4, -, 0, 0, 1, ', ,, ', E, X, E, C, -, P, 1, -, 0, 0, 7, ', ] |
+| **Preconditions** | EXEC-P4-001 + EXEC-P1-007 |
+| **Dependencies** | EXEC-P4-001, EXEC-P1-007 |
 | **SoT** | 08; episode_access.dart |
 | **Repository Evidence** | lib/core/playback/episode_access.dart |
 | **Scope** | Repo + gate mock |
@@ -997,8 +1035,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Each episode / AutoNext / sheet selection re-fetches Access; play via session URL when remote. |
 | **Why** | 08 Phase 4 Client; Path C |
-| **Preconditions** | P4-002 + P4-003 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 4, -, 0, 0, 2, ', ,, ', E, X, E, C, -, P, 4, -, 0, 0, 3, ', ] |
+| **Preconditions** | EXEC-P4-002 + EXEC-P4-003 |
+| **Dependencies** | EXEC-P4-002, EXEC-P4-003 |
 | **SoT** | BR-PLAYER; UF-08–15; 05 |
 | **Repository Evidence** | player_screen.dart; episode_navigation.dart |
 | **Scope** | Wire fetch; keep UX controls always visible per 05 |
@@ -1024,8 +1062,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Document TEMP stream strategy; optional HLS later; no K8s. |
 | **Why** | DG-MEDIA |
-| **Preconditions** | P4-002 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 4, -, 0, 0, 2, ', ] |
+| **Preconditions** | EXEC-P4-002 |
+| **Dependencies** | EXEC-P4-002 |
 | **SoT** | DG-MEDIA; DEC-004 |
 | **Repository Evidence** | — |
 | **Scope** | Short evidence note |
@@ -1051,8 +1089,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Catalog→Detail→Access→Play integration; no Mock Access with useRemote. |
 | **Why** | 08 Phase 4 Acceptance |
-| **Preconditions** | P4-004 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 4, -, 0, 0, 4, ', ] |
+| **Preconditions** | EXEC-P4-004 |
+| **Dependencies** | EXEC-P4-004 |
 | **SoT** | 08; Path C |
 | **Repository Evidence** | — |
 | **Scope** | E2E notes |
@@ -1082,8 +1120,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Implement GET/PUT progress per 07; server is authority. |
 | **Why** | 08 Phase 5; API-06 |
-| **Preconditions** | P3-004 + P4-001 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 3, -, 0, 0, 4, ', ,, ', E, X, E, C, -, P, 4, -, 0, 0, 1, ', ] |
+| **Preconditions** | EXEC-P3-004 + EXEC-P4-001 |
+| **Dependencies** | EXEC-P3-004, EXEC-P4-001 |
 | **SoT** | 07 §13 |
 | **Repository Evidence** | Mock progress fields only |
 | **Scope** | Progress handlers + idempotent/last-write policy as 07 |
@@ -1109,8 +1147,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Implement /me/following|history|reminders per 07. |
 | **Why** | 08 Phase 5 |
-| **Preconditions** | P5-001 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 5, -, 0, 0, 1, ', ] |
+| **Preconditions** | EXEC-P5-001 |
+| **Dependencies** | EXEC-P5-001 |
 | **SoT** | 07 §15 |
 | **Repository Evidence** | my_list_screen DEMO slices |
 | **Scope** | List CRUD endpoints |
@@ -1136,8 +1174,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Report progress from Player; Home Continue Watching from server when remote. |
 | **Why** | Path D |
-| **Preconditions** | P5-001 + P4-004 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 5, -, 0, 0, 1, ', ,, ', E, X, E, C, -, P, 4, -, 0, 0, 4, ', ] |
+| **Preconditions** | EXEC-P5-001 + EXEC-P4-004 |
+| **Dependencies** | EXEC-P5-001, EXEC-P4-004 |
 | **SoT** | 08; UF Continue |
 | **Repository Evidence** | player_screen.dart; home_screen.dart |
 | **Scope** | Wire progress put/get |
@@ -1163,8 +1201,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Following/History/Reminders via repositories. |
 | **Why** | Path E |
-| **Preconditions** | P5-002 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 5, -, 0, 0, 2, ', ,, ', E, X, E, C, -, P, 5, -, 0, 0, 3, ', ] |
+| **Preconditions** | EXEC-P5-002 |
+| **Dependencies** | EXEC-P5-002, EXEC-P5-003 |
 | **SoT** | BR-MYLIST; 08 |
 | **Repository Evidence** | my_list_screen.dart |
 | **Scope** | Replace MockData.take filters |
@@ -1190,8 +1228,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Verify progress + lists with useRemote; regression five tabs. |
 | **Why** | 08 Acceptance |
-| **Preconditions** | P5-004 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 5, -, 0, 0, 4, ', ] |
+| **Preconditions** | EXEC-P5-004 |
+| **Dependencies** | EXEC-P5-004 |
 | **SoT** | 08 Phase 5 |
 | **Repository Evidence** | — |
 | **Scope** | Verification record |
@@ -1222,7 +1260,7 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | Resolve payment provider OR authorize sandbox adapter path; Scope Exception process if excluding Commerce from MVP. |
 | **Why** | 08 DG-PAY Resolution Rule |
 | **Preconditions** | P3 done |
-| **Dependencies** | [, ', E, X, E, C, -, P, 3, -, 0, 0, 6, ', ] |
+| **Dependencies** | EXEC-P3-006 |
 | **SoT** | 08 §23 DG-PAY Rule; ARCH-003 |
 | **Repository Evidence** | paywall_sheet DEMO; MockData.paymentMethods |
 | **Scope** | decisions.md update |
@@ -1248,8 +1286,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Implement plans/status APIs per 07. |
 | **Why** | 08 Phase 6 |
-| **Preconditions** | P3-004 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 3, -, 0, 0, 4, ', ] |
+| **Preconditions** | EXEC-P3-004 |
+| **Dependencies** | EXEC-P3-004 |
 | **SoT** | 07 §16 |
 | **Repository Evidence** | member_screen DEMO |
 | **Scope** | Membership endpoints |
@@ -1275,8 +1313,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Implement intents, idempotency, grant entitlement, webhook/confirm boundary; adapter interface without locking PSP until DG-PAY PASSED. |
 | **Why** | 08 Commerce complete loop |
-| **Preconditions** | P6-001 path + P6-002 + P4-001 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 6, -, 0, 0, 1, ', ,, ', E, X, E, C, -, P, 6, -, 0, 0, 2, ', ,, ', E, X, E, C, -, P, 4, -, 0, 0, 1, ', ] |
+| **Preconditions** | EXEC-P6-001 path + EXEC-P6-002 + EXEC-P4-001 |
+| **Dependencies** | EXEC-P6-001, EXEC-P6-002, EXEC-P4-001 |
 | **SoT** | 07 §17; 08 DG-PAY Rule |
 | **Repository Evidence** | — |
 | **Scope** | Intent/grant services + adapter port |
@@ -1302,8 +1340,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Replace DEMO success-as-authority; after success call Access refresh then Player. |
 | **Why** | Path G; ARCH-003 |
-| **Preconditions** | P6-003 + P4-003 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 6, -, 0, 0, 3, ', ,, ', E, X, E, C, -, P, 4, -, 0, 0, 3, ', ] |
+| **Preconditions** | EXEC-P6-003 + EXEC-P4-003 |
+| **Dependencies** | EXEC-P6-003, EXEC-P4-003 |
 | **SoT** | 08; paywall_sheet.dart |
 | **Repository Evidence** | paywall_sheet.dart; secondary_screens Payment* |
 | **Scope** | Wire intent; handle success/fail/cancel |
@@ -1329,8 +1367,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | If PASSED: full sandbox Path G + idempotency. If NOT: verify fallback only + Exception present before any MVP Ready claim. |
 | **Why** | 08 §22 Commerce criterion |
-| **Preconditions** | P6-004 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 6, -, 0, 0, 4, ', ] |
+| **Preconditions** | EXEC-P6-004 |
+| **Dependencies** | EXEC-P6-004 |
 | **SoT** | 08 MVP Ready; DG-PAY Rule |
 | **Repository Evidence** | — |
 | **Scope** | Verification matrix |
@@ -1361,12 +1399,12 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | Confirm Enabled/Disabled. If OPEN/Disabled: skip Wallet APIs; hide Coins SKU (`showCoinsOption`). |
 | **Why** | ARCH-004; 08 Phase 7 |
 | **Preconditions** | — |
-| **Dependencies** | [, ', E, X, E, C, -, P, 6, -, 0, 0, 5, ', ] |
+| **Dependencies** | EXEC-P6-005 |
 | **SoT** | 08 DG-COINS; prototype_scope.showCoinsOption |
 | **Repository Evidence** | prototype_scope.dart showCoinsOption; DEMO sheets |
 | **Scope** | Decision + UI hide if disabled |
 | **Non-Scope** | Do not implement ledger if not Enabled |
-| **Implementation Steps** | 1) Owner decision 2) If Disabled/OPEN: ensure Coins UI hidden for production flag 3) If Enabled: unlock P7-002+ |
+| **Implementation Steps** | 1) Owner decision 2) If Disabled/OPEN: ensure Coins UI hidden for production flag 3) If Enabled: unlock EXEC-P7-002+ |
 | **Existing files** | prototype_scope.dart; profile/member coins entry points |
 | **New files** | — |
 | **Untouched** | 08 |
@@ -1387,8 +1425,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Implement wallet/top-up/spend/ledger per 07; client wiring. |
 | **Why** | 08 Phase 7 If Enabled |
-| **Preconditions** | P7-001 Enabled |
-| **Dependencies** | [, ', E, X, E, C, -, P, 7, -, 0, 0, 1, ', ] |
+| **Preconditions** | EXEC-P7-001 Enabled |
+| **Dependencies** | EXEC-P7-001 |
 | **SoT** | 07 §18 |
 | **Repository Evidence** | DEMO wallet sheets in secondary_screens |
 | **Scope** | Full wallet slice |
@@ -1418,8 +1456,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Initialize admin app; no version lock as CONFIRMED. |
 | **Why** | 08 Phase 8 |
-| **Preconditions** | P1-002 + P2-002 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, -, 0, 0, 2, ', ,, ', E, X, E, C, -, P, 2, -, 0, 0, 2, ', ] |
+| **Preconditions** | EXEC-P1-002 + EXEC-P2-002 |
+| **Dependencies** | EXEC-P1-002, EXEC-P2-002 |
 | **SoT** | 08 Phase 8; 06 Admin |
 | **Repository Evidence** | ainovus-admin empty |
 | **Scope** | Scaffold + README |
@@ -1445,8 +1483,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Simple admin login; separate credentials from app users. |
 | **Why** | 08 Acceptance credential boundary |
-| **Preconditions** | P8-001 + P3-004 patterns |
-| **Dependencies** | [, ', E, X, E, C, -, P, 8, -, 0, 0, 1, ', ] |
+| **Preconditions** | EXEC-P8-001 + EXEC-P3-004 patterns |
+| **Dependencies** | EXEC-P8-001 |
 | **SoT** | 07 §21; 08 Phase 8 |
 | **Repository Evidence** | — |
 | **Scope** | Admin auth |
@@ -1472,8 +1510,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Minimal CRUD; publish state from upstream or TEMP minimal (e.g. draft/published TEMP) — not CONFIRMED state machine. |
 | **Why** | 08 Admin lifecycle rule |
-| **Preconditions** | P8-002 + P2-001 model |
-| **Dependencies** | [, ', E, X, E, C, -, P, 8, -, 0, 0, 2, ', ,, ', E, X, E, C, -, P, 2, -, 0, 0, 1, ', ] |
+| **Preconditions** | EXEC-P8-002 + EXEC-P2-001 model |
+| **Dependencies** | EXEC-P8-002, EXEC-P2-001 |
 | **SoT** | 08 Phase 8 Publish Lifecycle; 07 Admin boundary |
 | **Repository Evidence** | — |
 | **Scope** | CRUD UI + Admin APIs |
@@ -1499,8 +1537,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Path I end-to-end. |
 | **Why** | 08 Phase 8 Acceptance |
-| **Preconditions** | P8-003 + P2-006 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 8, -, 0, 0, 3, ', ,, ', E, X, E, C, -, P, 2, -, 0, 0, 6, ', ] |
+| **Preconditions** | EXEC-P8-003 + EXEC-P2-006 |
+| **Dependencies** | EXEC-P8-003, EXEC-P2-006 |
 | **SoT** | 08 Path I |
 | **Repository Evidence** | — |
 | **Scope** | E2E verification |
@@ -1530,8 +1568,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Clip feed API; curated/manual/popular TEMP supply; not recommendation algorithm. |
 | **Why** | 08 Phase 9; Feed after Catalog stable |
-| **Preconditions** | P2-002 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 2, -, 0, 0, 2, ', ] |
+| **Preconditions** | EXEC-P2-002 |
+| **Dependencies** | EXEC-P2-002 |
 | **SoT** | 07 §10; 08 Phase 9 Depends(Feed) |
 | **Repository Evidence** | ForYouCatalog local |
 | **Scope** | Feed endpoint returning clips with drama refs |
@@ -1557,8 +1595,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Remote feed; preserve Clip→Clip; Watch Full→Detail. |
 | **Why** | DEC-003; 08 Phase 9 |
-| **Preconditions** | P9-001 + P1-007 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 9, -, 0, 0, 1, ', ,, ', E, X, E, C, -, P, 1, -, 0, 0, 7, ', ] |
+| **Preconditions** | EXEC-P9-001 + EXEC-P1-007 |
+| **Dependencies** | EXEC-P9-001, EXEC-P1-007 |
 | **SoT** | 04 UF-06/07; 05; for_you_screen.dart |
 | **Repository Evidence** | for_you_screen.dart; for_you_clip.dart; for_you_pool.dart |
 | **Scope** | Repo + wire; keep pool UX |
@@ -1584,8 +1622,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | After Phase 4 ready: verify Path F fully. |
 | **Why** | 08 Phase 9 Depends(联调) |
-| **Preconditions** | P9-002 + P4-006 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 9, -, 0, 0, 2, ', ,, ', E, X, E, C, -, P, 4, -, 0, 0, 6, ', ] |
+| **Preconditions** | EXEC-P9-002 + EXEC-P4-006 |
+| **Dependencies** | EXEC-P9-002, EXEC-P4-006 |
 | **SoT** | 08 Path F |
 | **Repository Evidence** | — |
 | **Scope** | Path F verification |
@@ -1615,8 +1653,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Ensure structured logs with requestId on API; minimal observability foundation. |
 | **Why** | 08 Phase 10 skeleton |
-| **Preconditions** | P1-003 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, -, 0, 0, 3, ', ] |
+| **Preconditions** | EXEC-P1-003 |
+| **Dependencies** | EXEC-P1-003 |
 | **SoT** | 07 API-12; 08 Phase 10 |
 | **Repository Evidence** | — |
 | **Scope** | Logging middleware |
@@ -1643,7 +1681,7 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | If DG-PUSH OPEN: define BLOCKED production push; optional POST /me/devices stub marked TEMP/non-prod. |
 | **Why** | 08 P1 Push |
 | **Preconditions** | P3 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 3, -, 0, 0, 6, ', ] |
+| **Dependencies** | EXEC-P3-006 |
 | **SoT** | 07 §20; DG-PUSH |
 | **Repository Evidence** | — |
 | **Scope** | Stub or BLOCKED task only |
@@ -1670,7 +1708,7 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | POST /events optional P2 — only stub if costless; else BACKLOG Future. |
 | **Why** | 08 P2 Analytics |
 | **Preconditions** | — |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, 0, -, 0, 0, 1, ', ] |
+| **Dependencies** | EXEC-P10-001 |
 | **SoT** | 07 §23 |
 | **Repository Evidence** | — |
 | **Scope** | Optional |
@@ -1701,7 +1739,7 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | Ensure release/integration config defaults Remote; Mock Access impossible in prod builds. |
 | **Why** | 08 Phase 11; Production rules |
 | **Preconditions** | P2–P9 applicable DONE |
-| **Dependencies** | [, ', E, X, E, C, -, P, 2, -, 0, 0, 6, ', ,, ', E, X, E, C, -, P, 4, -, 0, 0, 6, ', ,, ', E, X, E, C, -, P, 5, -, 0, 0, 5, ', ,, ', E, X, E, C, -, P, 9, -, 0, 0, 2, ', ] |
+| **Dependencies** | EXEC-P2-006, EXEC-P4-006, EXEC-P5-005, EXEC-P9-002 |
 | **SoT** | 08 §17/§22 |
 | **Repository Evidence** | useRemote flag |
 | **Scope** | Build flavors/config |
@@ -1727,8 +1765,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Run 08 Path A–I; skip/waive only with documented Exception (e.g. G if DG-PAY Exception). |
 | **Why** | 08 §21 Paths; MVP Ready |
-| **Preconditions** | P11-001 + commerce state |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, 1, -, 0, 0, 1, ', ,, ', E, X, E, C, -, P, 6, -, 0, 0, 5, ', ,, ', E, X, E, C, -, P, 8, -, 0, 0, 4, ', ,, ', E, X, E, C, -, P, 9, -, 0, 0, 3, ', ,, ', E, X, E, C, -, P, 3, -, 0, 0, 6, ', ] |
+| **Preconditions** | EXEC-P11-001 + commerce state |
+| **Dependencies** | EXEC-P11-001, EXEC-P6-005, EXEC-P8-004, EXEC-P9-003, EXEC-P3-006 |
 | **SoT** | 08 Paths A–I |
 | **Repository Evidence** | — |
 | **Scope** | Checklist evidence pack |
@@ -1754,8 +1792,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Map each 08 §22 checkbox to evidence; mark PASS only with proof. |
 | **Why** | 08 §22 authoritative MVP Ready |
-| **Preconditions** | P11-002 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, 1, -, 0, 0, 2, ', ] |
+| **Preconditions** | EXEC-P11-002 |
+| **Dependencies** | EXEC-P11-002 |
 | **SoT** | 08 §22 |
 | **Repository Evidence** | — |
 | **Scope** | Fill §32 matrix statuses |
@@ -1781,8 +1819,8 @@ Conflict → STOP; do not silent-pick.
 | **Status** | BACKLOG |
 | **Objective** | Confirm DEC-003 IA and Player controls behavior not regressed. |
 | **Why** | 05 UI; DEC-003 |
-| **Preconditions** | P11-002 |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, 1, -, 0, 0, 2, ', ] |
+| **Preconditions** | EXEC-P11-002 |
+| **Dependencies** | EXEC-P11-002 |
 | **SoT** | DEC-003; 05 |
 | **Repository Evidence** | shell.dart; player; for_you |
 | **Scope** | Manual/automated regression |
@@ -1813,7 +1851,7 @@ Conflict → STOP; do not silent-pick.
 | **Objective** | When Owner selects a §19 P1/P2/Future item, spawn concrete EXEC tasks; until then keep container idle. |
 | **Why** | 08 Phase 12 container |
 | **Preconditions** | MVP Ready |
-| **Dependencies** | [, ', E, X, E, C, -, P, 1, 1, -, 0, 0, 3, ', ] |
+| **Dependencies** | EXEC-P11-003 |
 | **SoT** | 08 §18/§19 |
 | **Repository Evidence** | — |
 | **Scope** | Process only |
@@ -1842,7 +1880,7 @@ P5: 001→002→003→004→005
 P6: 001(GATE)→002→003→004→005
 P7: 001(GATE)→002(only if Enabled)
 P8: (P1+P2)→001→002→003→004
-P9: (P2)→001→002; 003 needs P4-006
+P9: (P2)→001→002; 003 needs EXEC-P4-006
 P10: 001 early; 002 GATE; 003 optional
 P11: needs applicable P2–P9 →001→002→003→004
 P12: after MVP Ready only
@@ -1857,11 +1895,11 @@ P0 → P1 → P2 → P3 → P4 → P5 → (P6 ∥ P8 ∥ P9-feed) → P9-联调 
 
 | Parallel-safe | Notes |
 |---------------|-------|
-| Client HTTP (P1-004) ∥ API scaffold (P1-002) | After P0 |
-| Admin scaffold (P8-001) ∥ Commerce (P6*) | After Catalog model |
-| For You Feed (P9-001/002) ∥ Progress (P5) | After P2; 联调 waits P4 |
-| Media POC note (P4-005) ∥ Access wire | |
-| Observability logs (P10-001) ∥ feature work | After health |
+| Client HTTP (EXEC-P1-004) ∥ API scaffold (EXEC-P1-002) | After P0 |
+| Admin scaffold (EXEC-P8-001) ∥ Commerce (EXEC-P6*) | After Catalog model |
+| For You Feed (EXEC-P9-001/EXEC-P9-002) ∥ Progress (P5) | After P2; 联调 waits P4 |
+| Media POC note (EXEC-P4-005) ∥ Access wire | |
+| Observability logs (EXEC-P10-001) ∥ feature work | After health |
 
 Do **not** assume multiple developers. Prefer serial spine when unsure.
 
@@ -1873,8 +1911,8 @@ Do **not** assume multiple developers. Prefer serial spine when unsure.
 |---------|-------------------|
 | Architecture | Screen-centric + PrototypeScope → add repositories/session without full rewrite |
 | State | Keep PrototypeScope; add SessionController PATH TO CONFIRM |
-| HTTP | New ApiClient (P1-004) |
-| Flag | useRemote (P1-007); prod true (P11-001) |
+| HTTP | New ApiClient (EXEC-P1-004) |
+| Flag | useRemote (EXEC-P1-007); prod true (EXEC-P11-001) |
 | Home/Search/Detail | Wire CatalogRepository (P2) |
 | Player | Access+Session (P4); progress (P5) |
 | For You | Separate pipeline (P9); Watch Full→Detail |
@@ -1889,17 +1927,17 @@ Do **not** assume multiple developers. Prefer serial spine when unsure.
 
 | Step | Task | Notes |
 |------|------|-------|
-| Init | P1-001…003 | Framework TEMP/TBD |
-| Envelope/prefix | P1-003 | `/api/v1` |
-| Catalog | P2-001…002 | |
-| Auth | P3-004 | Gate |
-| Access/Playback | P4-001…002 | |
-| Progress/Lists | P5-001…002 | |
-| Membership/Commerce | P6-002…003 | Gate |
-| For You feed | P9-001 | |
-| Admin APIs | P8-003 | |
-| Observability | P10-001 | |
-| Coins | P7-002 | Only if Enabled |
+| Init | EXEC-P1-001…003 | Framework TEMP/TBD |
+| Envelope/prefix | EXEC-P1-003 | `/api/v1` |
+| Catalog | EXEC-P2-001…002 | |
+| Auth | EXEC-P3-004 | Gate |
+| Access/Playback | EXEC-P4-001…002 | |
+| Progress/Lists | EXEC-P5-001…002 | |
+| Membership/Commerce | EXEC-P6-002…003 | Gate |
+| For You feed | EXEC-P9-001 | |
+| Admin APIs | EXEC-P8-003 | |
+| Observability | EXEC-P10-001 | |
+| Coins | EXEC-P7-002 | Only if Enabled |
 
 **Do not choose** cloud/CDN/PSP/IdP as CONFIRMED in code comments claiming SoT freeze.
 
@@ -1907,7 +1945,7 @@ Do **not** assume multiple developers. Prefer serial spine when unsure.
 
 ## 27. Admin Execution Map
 
-P8-001 scaffold → P8-002 auth separation → P8-003 Drama/Episode TEMP publish → P8-004 Path I.  
+EXEC-P8-001 scaffold → EXEC-P8-002 auth separation → EXEC-P8-003 Drama/Episode TEMP publish → EXEC-P8-004 Path I.  
 No invented CONFIRMED lifecycle; no advanced CMS/finance.
 
 ---
@@ -1917,9 +1955,9 @@ No invented CONFIRMED lifecycle; no advanced CMS/finance.
 | Item | Plan |
 |------|------|
 | Detail→Player | Keep |
-| Episode swipe / AutoNext | Keep; re-fetch Access (P4-004) |
+| Episode swipe / AutoNext | Keep; re-fetch Access (EXEC-P4-004) |
 | Locked→Paywall | Keep entry; commerce authority P6 |
-| Session URL | P4-002; network `video_player` |
+| Session URL | EXEC-P4-002; network `video_player` |
 | CDN/HLS | DG-MEDIA; TEMP URL OK |
 | For You | Independent; not Episode Player |
 
@@ -1961,15 +1999,15 @@ Existing tests to extend: `test/episode_access_test.dart`, `test/for_you_clip_te
 
 | Path | Flow | Primary Tasks |
 |------|------|---------------|
-| A | Splash→Home→Detail | P2-004…006 |
-| B | Search→Detail | P2-005…006 |
-| C | Detail→Player→swipe | P4-004…006 |
-| D | Continue Watching | P5-003…005 |
-| E | My List | P5-004…005 |
-| F | For You→Watch Full→Detail→Player | P9-002…003 |
-| G | Locked→Paywall→Sandbox→Access→Play | P6-003…005 (**PASSED only**) |
-| H | Login→Me→Logout | P3-005…006 |
-| I | Admin publish→App | P8-003…004 |
+| A | Splash→Home→Detail | EXEC-P2-004…006 |
+| B | Search→Detail | EXEC-P2-005…006 |
+| C | Detail→Player→swipe | EXEC-P4-004…006 |
+| D | Continue Watching | EXEC-P5-003…005 |
+| E | My List | EXEC-P5-004…005 |
+| F | For You→Watch Full→Detail→Player | EXEC-P9-002…003 |
+| G | Locked→Paywall→Sandbox→Access→Play | EXEC-P6-003…005 (**PASSED only**) |
+| H | Login→Me→Logout | EXEC-P3-005…006 |
+| I | Admin publish→App | EXEC-P8-003…004 |
 
 ---
 
@@ -1980,18 +2018,18 @@ Authoritative criteria: **08 §22** (do not redefine).
 | Criterion (08 §22 summary) | Tasks | Verification | Evidence | Status |
 |----------------------------|-------|--------------|----------|--------|
 | Backend not NOT STARTED /api/v1 | P1–P2 | health+catalog | curls | NOT STARTED |
-| Catalog default Remote | P2-006, P11-001 | useRemote prod | config+smoke | NOT STARTED |
-| Auth available | P3-* | Path H | logs | BLOCKED (DG-AUTH) |
-| Access server; no Mock Access prod | P4-*, P11-001 | Path C | tests | NOT STARTED |
-| Remote Playback Session | P4-002…004 | play URL | evidence | NOT STARTED |
-| Progress + My List sync | P5-* | D/E | evidence | NOT STARTED |
-| Commerce sandbox OR Exception | P6-* | G or Exception | DEC | BLOCKED (DG-PAY) |
-| Admin publish one drama | P8-* | Path I | evidence | NOT STARTED |
-| For You API + Watch Full→Detail | P9-* | Path F | evidence | NOT STARTED |
-| Five Tab + Controls | P11-004 | regression | evidence | NOT STARTED |
-| Paths A–I applicable | P11-002 | matrix | pack | NOT STARTED |
+| Catalog default Remote | EXEC-P2-006, EXEC-P11-001 | useRemote prod | config+smoke | NOT STARTED |
+| Auth available | EXEC-P3-* | Path H | logs | BLOCKED (DG-AUTH) |
+| Access server; no Mock Access prod | EXEC-P4-*, EXEC-P11-001 | Path C | tests | NOT STARTED |
+| Remote Playback Session | EXEC-P4-002…004 | play URL | evidence | NOT STARTED |
+| Progress + My List sync | EXEC-P5-* | D/E | evidence | NOT STARTED |
+| Commerce sandbox OR Exception | EXEC-P6-* | G or Exception | DEC | BLOCKED (DG-PAY) |
+| Admin publish one drama | EXEC-P8-* | Path I | evidence | NOT STARTED |
+| For You API + Watch Full→Detail | EXEC-P9-* | Path F | evidence | NOT STARTED |
+| Five Tab + Controls | EXEC-P11-004 | regression | evidence | NOT STARTED |
+| Paths A–I applicable | EXEC-P11-002 | matrix | pack | NOT STARTED |
 | K8s not required | — | DEC-004 | — | PASS (policy) |
-| Coins not launched without DG-COINS | P7-001 | UI hidden | evidence | PASS pending enforce |
+| Coins not launched without DG-COINS | EXEC-P7-001 | UI hidden | evidence | PASS pending enforce |
 
 ---
 
@@ -2000,27 +2038,27 @@ Authoritative criteria: **08 §22** (do not redefine).
 | Task ID | Phase | Status | Dependencies | Evidence | Blocker |
 |---------|-------|--------|--------------|----------|---------|
 | EXEC-P0-001 | 0 | READY | — | — | — |
-| EXEC-P0-002 | 0 | READY | P0-001 | — | — |
-| EXEC-P0-003 | 0 | READY | P0-001 | — | — |
-| EXEC-P0-004 | 0 | READY | P0-001 | — | — |
-| EXEC-P0-005 | 0 | BACKLOG | P0-002 | — | — |
-| EXEC-P1-001 | 1 | BLOCKED | P0-005 | — | DG-DB/framework Owner |
+| EXEC-P0-002 | 0 | READY | EXEC-P0-001 | — | — |
+| EXEC-P0-003 | 0 | READY | EXEC-P0-001 | — | — |
+| EXEC-P0-004 | 0 | READY | EXEC-P0-001 | — | — |
+| EXEC-P0-005 | 0 | BACKLOG | EXEC-P0-002 | — | — |
+| EXEC-P1-001 | 1 | BLOCKED | EXEC-P0-005 | — | DG-DB/framework Owner |
 | EXEC-P1-002…008 | 1 | BACKLOG | … | — | — |
 | EXEC-P2-001…006 | 2 | BACKLOG | P1 | — | — |
 | EXEC-P3-001 | 3 | BLOCKED | P1 | — | DG-AUTH/GUEST |
-| EXEC-P3-002 | 3 | READY | P0-002 | — | — |
-| EXEC-P3-003…006 | 3 | BACKLOG | P3-001 | — | GATE |
+| EXEC-P3-002 | 3 | READY | EXEC-P0-002 | — | — |
+| EXEC-P3-003…006 | 3 | BACKLOG | EXEC-P3-001 | — | GATE |
 | EXEC-P4-001…006 | 4 | BACKLOG | P2+P3 | — | — |
 | EXEC-P5-001…005 | 5 | BACKLOG | P3+P4 | — | — |
 | EXEC-P6-001 | 6 | BLOCKED | P3 | — | DG-PAY |
-| EXEC-P6-002…005 | 6 | BACKLOG | P6-001 | — | GATE |
+| EXEC-P6-002…005 | 6 | BACKLOG | EXEC-P6-001 | — | GATE |
 | EXEC-P7-001 | 7 | BLOCKED | P6 | — | DG-COINS |
 | EXEC-P7-002 | 7 | BACKLOG | Enabled only | — | DEPENDENT |
 | EXEC-P8-001…004 | 8 | BACKLOG | P1+P2 | — | — |
 | EXEC-P9-001…003 | 9 | BACKLOG | P2; 003 needs P4 | — | — |
-| EXEC-P10-001 | 10 | BACKLOG | P1-003 | — | — |
+| EXEC-P10-001 | 10 | BACKLOG | EXEC-P1-003 | — | — |
 | EXEC-P10-002 | 10 | BLOCKED | P3 | — | DG-PUSH |
-| EXEC-P10-003 | 10 | BACKLOG | P10-001 | — | — |
+| EXEC-P10-003 | 10 | BACKLOG | EXEC-P10-001 | — | — |
 | EXEC-P11-001…004 | 11 | BACKLOG | applicable slices | — | — |
 | EXEC-P12-001 | 12 | BACKLOG | MVP Ready | — | Owner intake |
 
@@ -2032,13 +2070,13 @@ Authoritative criteria: **08 §22** (do not redefine).
 
 | Blocker ID | Gate / Topic | Blocks Tasks | Status |
 |------------|--------------|--------------|--------|
-| BLK-001 | DG-AUTH login method | P3-001+ production auth | OPEN |
+| BLK-001 | DG-AUTH login method | EXEC-P3-001+ production auth | OPEN |
 | BLK-002 | DG-GUEST policy | Anonymous catalog scope | OPEN |
 | BLK-003 | DG-PAY provider / sandbox | Path G Commerce Completed | OPEN |
-| BLK-004 | DG-COINS enablement | P7-002 | OPEN / DEPENDENT |
+| BLK-004 | DG-COINS enablement | EXEC-P7-002 | OPEN / DEPENDENT |
 | BLK-005 | DG-MEDIA CDN/protocol | Deep streaming | OPEN (URL TEMP OK) |
 | BLK-006 | DG-PUSH provider | Production push | OPEN |
-| BLK-007 | DG-DB / Backend framework | P1-001 scaffold CONFIRMED stack | OPEN (TEMP allowed) |
+| BLK-007 | DG-DB / Backend framework | EXEC-P1-001 scaffold CONFIRMED stack | OPEN (TEMP allowed) |
 | BLK-008 | DG-VERSION conflicts | Spec vs 建设方案 | OPEN per 08 |
 
 **MVP Scope Exception (Commerce):** Only Owner may file in `context/decisions.md` if declaring MVP Ready without Commerce Completed.
